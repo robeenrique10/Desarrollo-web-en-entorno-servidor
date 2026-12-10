@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!--/*
+    PÁGINA DE ERROR GENÉRICA
+    - Spring Boot la usa para cualquier error que no tenga una plantilla propia en templates/error/ (allí solo están
+      404.html e integridad.html). Sin ella, esos errores mostraban la "Whitelabel Error Page" de Spring.
+    - Primero busca error/<código>.html (por ejemplo error/404.html); si no existe, usa esta plantilla, que se llama
+      "error" a secas.
+    - Casos típicos en este proyecto:
+        · 400 -> un dato de la URL con formato incorrecto (/admin/usuarios/abc: el id tiene que ser un número).
+        · 405 -> abrir con el navegador una dirección que solo admite POST, por ejemplo al recargar (F5) la página
+                 de un formulario que se ha enviado con errores (/admin/eventos/5).
+        · 413 -> subir imágenes que superan el tamaño máximo (5 MB por archivo, 25 MB en total).
+        · 500 -> cualquier fallo inesperado del servidor.
+    - ${status} y ${error} los añade Spring Boot automáticamente (código HTTP y su nombre en inglés). No se muestra el
+      detalle técnico de la excepción para no enseñar información interna al usuario.
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/fragmentos :: head('Error')}">
+    <meta charset="UTF-8">
+    <title>Error</title>
+</head>
+<body>
+
+<header th:replace="~{fragments/fragmentos :: header('')}"></header>
+
+<main class="contenido">
+
+    <div class="cabecera-seccion">
+        <h1 th:switch="${status}">
+            <th:block th:case="400">Petición no válida</th:block>
+            <th:block th:case="405">Acción no disponible</th:block>
+            <th:block th:case="413">Archivo demasiado grande</th:block>
+            <th:block th:case="*">Ha ocurrido un error</th:block>
+        </h1>
+    </div>
+
+    <p class="aviso aviso-error" role="alert" th:switch="${status}">
+        <th:block th:case="400">La dirección contiene datos que no son válidos. Vuelve al panel y utiliza sus botones y enlaces.</th:block>
+        <th:block th:case="405">Esta dirección no se puede abrir directamente. Suele pasar al recargar la página después de enviar un formulario. Vuelve al listado y repite la acción.</th:block>
+        <th:block th:case="413">Las imágenes superan el tamaño permitido (5 MB por archivo y 25 MB en total).</th:block>
+        <th:block th:case="*">No se ha podido completar la operación por un error inesperado. Inténtalo de nuevo más tarde.</th:block>
+    </p>
+
+    <p th:if="${status != null}" th:text="|Código de error: ${status}|">Código de error: 500</p>
+
+    <a class="boton boton-principal" th:href="@{/admin/eventos}">
+        <i class="fa-solid fa-house" aria-hidden="true"></i> Volver al panel
+    </a>
+
+</main>
+
+<footer th:replace="~{fragments/fragmentos :: footer}"></footer>
+
+</body>
+</html>

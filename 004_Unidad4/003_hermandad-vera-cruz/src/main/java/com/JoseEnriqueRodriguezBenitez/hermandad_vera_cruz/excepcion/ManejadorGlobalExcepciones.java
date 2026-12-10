@@ -22,6 +22,10 @@ import org.springframework.web.servlet.ModelAndView;
  *
  * - Las vistas están en templates/error/ (404.html e integridad.html) y usan los mismos fragmentos que el resto
  *   del panel.
+ *
+ * - El resto de errores (400 por un id con formato incorrecto, 405 al recargar un formulario enviado, 413 por
+ *   imágenes demasiado grandes, 500...) no pasan por aquí: Spring Boot los manda a templates/error.html, la página
+ *   de error genérica, para que nunca aparezca la Whitelabel Error Page.
  */
 @ControllerAdvice
 public class ManejadorGlobalExcepciones {
