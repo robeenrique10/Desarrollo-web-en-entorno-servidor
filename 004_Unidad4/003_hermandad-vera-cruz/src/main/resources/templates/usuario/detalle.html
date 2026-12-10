@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<!--/*
+    FICHA DE USUARIO (GET /admin/usuarios/{id}) -> UsuarioControlador.detalle()
+    - Datos: usuario (UsuarioListadoDto), eventosApuntado (List<EventoSolicitudDto>) y
+      eventosInvitado (List<EventoInvitacionDto>).
+    - <dl> (lista de definiciones) para los datos: es la etiqueta semántica para pares "nombre: valor".
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/fragmentos :: head(${usuario.nombreCompleto()})}">
+    <meta charset="UTF-8">
+    <title>Ficha de usuario</title>
+</head>
+<body>
+
+<header th:replace="~{fragments/fragmentos :: header('usuarios')}"></header>
+
+<main class="contenido">
+
+    <div class="cabecera-seccion">
+        <h1 th:text="${usuario.nombreCompleto()}">Nombre del usuario</h1>
+        <div class="botones">
+            <a class="boton boton-principal" th:href="@{/admin/usuarios/{id}/editar(id=${usuario.id()})}">
+                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Editar
+            </a>
+            <a class="boton boton-secundario" th:href="@{/admin/usuarios}">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a usuarios
+            </a>
+        </div>
+    </div>
+
+    <th:block th:replace="~{fragments/fragmentos :: avisos}"></th:block>
+
+    <!-- DATOS DEL USUARIO -->
+    <section class="ficha" aria-labelledby="titulo-datos">
+        <h2 id="titulo-datos">Datos personales</h2>
+        <dl>
+            <dt>Nombre de usuario</dt>
+            <dd th:text="${usuario.nombreUsuario()}">usuario</dd>
+
+            <dt>DNI</dt>
+            <dd th:text="${usuario.dni()}">00000000T</dd>
+
+            <dt>Fecha de nacimiento</dt>
+            <dd>
+                <time th:datetime="${usuario.fechaNacimiento()}"
+                      th:text="${#temporals.format(usuario.fechaNacimiento(), 'dd/MM/yyyy')}">01/01/2000</time>
+            </dd>
+
+            <dt>Correo</dt>
+            <dd><a th:href="|mailto:${usuario.email()}|" th:text="${usuario.email()}">correo</a></dd>
+
+            <dt>Teléfono</dt>
+            <dd th:text="${usuario.telefono() != null and !usuario.telefono().isBlank() ? usuario.telefono() : '—'}">—</dd>
+
+            <dt>Número de hermano</dt>
+            <dd th:text="${usuario.numeroHermano() != null ? usuario.numeroHermano() : 'No es hermano'}">—</dd>
+
+            <dt>Rol</dt>
+            <dd><span class="etiqueta-rol" th:text="${usuario.rolUsuario().getRol()}">registrado</span></dd>
+        </dl>
+    </section>
+
+    <!-- EVENTOS A LOS QUE SE HA APUNTADO -->
+    <section class="listado" aria-labelledby="titulo-apuntado">
+        <h2 id="titulo-apuntado">Eventos a los que se ha apuntado</h2>
+        <p class="vacio" th:if="${eventosApuntado.isEmpty()}">No se ha apuntado a ningún evento.</p>
+
+        <table class="tabla" th:unless="${eventosApuntado.isEmpty()}">
+            <thead>
+            <tr>
+                <th scope="col">Evento</th>
+                <th scope="col">Inicio</th>
+                <th scope="col">Fecha de solicitud</th>
+                <th scope="col">Invitados</th>
+                <th scope="col">Estado</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${eventosApuntado}">
+                <td>
+                    <a th:href="@{/admin/solicitudes(eventoId=${e.eventoId()})}" th:text="${e.titulo()}">Evento</a>
+                </td>
+                <td th:text="${#temporals.format(e.fechaInicio(), 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                <td th:text="${#temporals.format(e.fechaSolicitud(), 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                <td th:text="${e.numeroInvitados()}">0</td>
+                <td>
+                    <span class="etiqueta-estado"
+                          th:classappend="${'estado-' + #strings.toLowerCase(e.estadoSolicitud().name())}"
+                          th:text="${e.estadoSolicitud().getEtiqueta()}">Pendiente</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- EVENTOS EN LOS QUE OTRO USUARIO LO HA APUNTADO COMO INVITADO -->
+    <section class="listado" aria-labelledby="titulo-invitado">
+        <h2 id="titulo-invitado">Eventos como invitado</h2>
+        <p class="vacio" th:if="${eventosInvitado.isEmpty()}">Nadie lo ha apuntado como invitado.</p>
+
+        <table class="tabla" th:unless="${eventosInvitado.isEmpty()}">
+            <thead>
+            <tr>
+                <th scope="col">Evento</th>
+                <th scope="col">Inicio</th>
+                <th scope="col">Invitado por</th>
+                <th scope="col">Estado</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${eventosInvitado}">
+                <td>
+                    <a th:href="@{/admin/solicitudes(eventoId=${e.eventoId()})}" th:text="${e.titulo()}">Evento</a>
+                </td>
+                <td th:text="${#temporals.format(e.fechaInicio(), 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                <td th:text="${e.invitadoPor()}">Usuario</td>
+                <td>
+                    <span class="etiqueta-estado"
+                          th:classappend="${'estado-' + #strings.toLowerCase(e.estadoSolicitud().name())}"
+                          th:text="${e.estadoSolicitud().getEtiqueta()}">Pendiente</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+</main>
+
+<footer th:replace="~{fragments/fragmentos :: footer}"></footer>
+
+</body>
+</html>

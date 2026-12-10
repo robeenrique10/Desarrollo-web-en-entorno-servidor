@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!--/*
+    PÁGINA 404 (no encontrado)
+    - La muestran dos cosas distintas:
+        · ManejadorGlobalExcepciones, cuando un servicio lanza RecursoNoEncontradoException
+          (por ejemplo /admin/eventos/999/editar). Trae ${mensaje} con el detalle ("No existe el evento con id 999").
+        · Spring Boot, automáticamente, para cualquier URL que no tiene controlador (por ejemplo /admin/calendario),
+          porque busca una plantilla llamada error/404. En ese caso no hay ${mensaje} y se enseña un texto genérico.
+    - Usa los mismos fragmentos que el resto del panel; paginaActiva vacía para que no se marque nada en el menú.
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/fragmentos :: head('Página no encontrada')}">
+    <meta charset="UTF-8">
+    <title>Página no encontrada</title>
+</head>
+<body>
+
+<header th:replace="~{fragments/fragmentos :: header('')}"></header>
+
+<main class="contenido">
+
+    <div class="cabecera-seccion">
+        <h1>Página no encontrada</h1>
+    </div>
+
+    <p class="aviso aviso-error" role="alert"
+       th:text="${mensaje != null ? mensaje : 'La página que buscas no existe o todavía no está disponible.'}">
+        La página que buscas no existe.
+    </p>
+
+    <a class="boton boton-principal" th:href="@{/admin/eventos}">
+        <i class="fa-solid fa-house" aria-hidden="true"></i> Volver al panel
+    </a>
+
+</main>
+
+<footer th:replace="~{fragments/fragmentos :: footer}"></footer>
+
+</body>
+</html>

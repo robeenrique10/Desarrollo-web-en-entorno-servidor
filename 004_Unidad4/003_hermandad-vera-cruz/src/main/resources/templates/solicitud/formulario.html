@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<!--/*
+    NUEVA SOLICITUD (GET /admin/solicitudes/nueva y POST /admin/solicitudes) -> SolicitudControlador
+    - Datos: formulario (SolicitudFormulario), eventos (solo publicados) y usuarios.
+    - Invitados sin máximo y sin JS: los botones "Añadir invitado" y "Quitar" envían el formulario con
+      name="anadirInvitado" o name="quitarInvitado"; el controlador añade o quita un hueco y devuelve el formulario.
+    - Cada campo de invitado se llama invitados[0].dni, invitados[1].dni... (el __${i.index}__ es la
+      preprocesación de Thymeleaf: calcula el número antes de evaluar el th:field).
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/fragmentos :: head('Nueva solicitud')}">
+    <meta charset="UTF-8">
+    <title>Nueva solicitud</title>
+</head>
+<body>
+
+<header th:replace="~{fragments/fragmentos :: header('solicitudes')}"></header>
+
+<main class="contenido">
+
+    <div class="cabecera-seccion">
+        <h1>Nueva solicitud a un evento</h1>
+        <a class="boton boton-secundario" th:href="@{/admin/solicitudes}">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver al listado
+        </a>
+    </div>
+
+    <form class="formulario" th:action="@{/admin/solicitudes}" method="post" th:object="${formulario}" novalidate>
+
+        <!-- Botón por defecto: al pulsar Enter en un campo, el navegador usa el PRIMER botón submit del formulario.
+             Este está aquí (fuera de la vista) para que Enter registre la solicitud y no añada/quite un invitado. -->
+        <button type="submit" tabindex="-1" aria-hidden="true"
+                style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;">
+            Registrar solicitud
+        </button>
+
+        <div class="aviso aviso-error" th:if="${#fields.hasGlobalErrors()}" role="alert">
+            <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error global</p>
+        </div>
+
+        <!-- EVENTO Y USUARIO -->
+        <fieldset>
+            <legend>Solicitud</legend>
+
+            <div class="campo">
+                <label for="eventoId">Evento *</label>
+                <select th:field="*{eventoId}" required
+                        th:classappend="${#fields.hasErrors('eventoId')} ? 'campo-error'">
+                    <option value="">Elige un evento publicado</option>
+                    <option th:each="e : ${eventos}"
+                            th:value="${e.id()}"
+                            th:text="|${e.titulo()} (${#temporals.format(e.fechaInicio(), 'dd/MM/yyyy')})|">Evento</option>
+                </select>
+                <p class="error" th:if="${#fields.hasErrors('eventoId')}" th:errors="*{eventoId}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="usuarioId">Usuario que se inscribe *</label>
+                <select th:field="*{usuarioId}" required
+                        th:classappend="${#fields.hasErrors('usuarioId')} ? 'campo-error'">
+                    <option value="">Elige un usuario</option>
+                    <option th:each="u : ${usuarios}"
+                            th:value="${u.id()}"
+                            th:text="|${u.nombreCompleto()} (${u.nombreUsuario()})|">Usuario</option>
+                </select>
+                <p class="error" th:if="${#fields.hasErrors('usuarioId')}" th:errors="*{usuarioId}">Error</p>
+            </div>
+        </fieldset>
+
+        <!-- INVITADOS: sin máximo. "Añadir invitado" y "Quitar" reenvían el formulario al servidor (sin JS),
+             que añade o quita un hueco y lo devuelve con todo lo escrito. Los huecos vacíos se ignoran al guardar. -->
+        <fieldset id="invitados"
+                  th:classappend="${#fields.hasErrors('invitados') or #fields.hasErrors('invitadosSinRepetir')} ? 'campo-error'">
+            <legend>Invitados (opcional)</legend>
+            <p class="ayuda">Puedes añadir tantos invitados como quieras (siempre que quepan en el aforo).
+                El DNI es obligatorio a partir de los 14 años.</p>
+            <p class="vacio" th:if="*{invitados.isEmpty()}">No has añadido ningún invitado.</p>
+
+            <p class="error" th:if="${#fields.hasErrors('invitados')}" th:errors="*{invitados}">Error</p>
+            <!-- @AssertTrue isInvitadosSinRepetir() -->
+            <p class="error" th:if="${#fields.hasErrors('invitadosSinRepetir')}" th:errors="*{invitadosSinRepetir}">Error</p>
+
+            <div class="invitado" th:each="inv, i : *{invitados}">
+                <div class="invitado-cabecera">
+                    <h3 th:text="|Invitado ${i.count}|">Invitado 1</h3>
+                    <!-- value = posición del invitado en la lista; el controlador lo quita y recarga el formulario -->
+                    <button type="submit" class="boton boton-secundario" name="quitarInvitado" th:value="${i.index}"
+                            th:formaction="@{/admin/solicitudes} + '#invitados'">
+                        <i class="fa-solid fa-user-minus" aria-hidden="true"></i> Quitar
+                    </button>
+                </div>
+
+                <div class="campo">
+                    <label th:for="${'invitados' + i.index + '.nombreCompleto'}">Nombre completo</label>
+                    <input type="text" th:field="*{invitados[__${i.index}__].nombreCompleto}" maxlength="100"
+                           th:classappend="${#fields.hasErrors('invitados[__${i.index}__].nombreCompleto') or #fields.hasErrors('invitados[__${i.index}__].nombrePresente')} ? 'campo-error'">
+                    <p class="error" th:if="${#fields.hasErrors('invitados[__${i.index}__].nombreCompleto')}"
+                       th:errors="*{invitados[__${i.index}__].nombreCompleto}">Error</p>
+                    <p class="error" th:if="${#fields.hasErrors('invitados[__${i.index}__].nombrePresente')}"
+                       th:errors="*{invitados[__${i.index}__].nombrePresente}">Error</p>
+                </div>
+
+                <div class="campo">
+                    <label th:for="${'invitados' + i.index + '.dni'}">DNI</label>
+                    <input type="text" th:field="*{invitados[__${i.index}__].dni}" maxlength="9"
+                           th:classappend="${#fields.hasErrors('invitados[__${i.index}__].dni') or #fields.hasErrors('invitados[__${i.index}__].dniPresenteSiEsMayor')} ? 'campo-error'">
+                    <p class="error" th:if="${#fields.hasErrors('invitados[__${i.index}__].dni')}"
+                       th:errors="*{invitados[__${i.index}__].dni}">Error</p>
+                    <p class="error" th:if="${#fields.hasErrors('invitados[__${i.index}__].dniPresenteSiEsMayor')}"
+                       th:errors="*{invitados[__${i.index}__].dniPresenteSiEsMayor}">Error</p>
+                </div>
+
+                <div class="campo">
+                    <label th:for="${'invitados' + i.index + '.fechaNacimiento'}">Fecha de nacimiento</label>
+                    <input type="date" th:field="*{invitados[__${i.index}__].fechaNacimiento}"
+                           th:classappend="${#fields.hasErrors('invitados[__${i.index}__].fechaNacimiento') or #fields.hasErrors('invitados[__${i.index}__].fechaNacimientoPresente')} ? 'campo-error'">
+                    <p class="error" th:if="${#fields.hasErrors('invitados[__${i.index}__].fechaNacimiento')}"
+                       th:errors="*{invitados[__${i.index}__].fechaNacimiento}">Error</p>
+                    <p class="error" th:if="${#fields.hasErrors('invitados[__${i.index}__].fechaNacimientoPresente')}"
+                       th:errors="*{invitados[__${i.index}__].fechaNacimientoPresente}">Error</p>
+                </div>
+            </div>
+
+            <!-- El "#invitados" del formaction hace que, al recargar, la página baje directamente a esta sección -->
+            <button type="submit" class="boton" name="anadirInvitado" value="1"
+                    th:formaction="@{/admin/solicitudes} + '#invitados'">
+                <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Añadir invitado
+            </button>
+        </fieldset>
+
+        <div class="formulario-botones">
+            <button type="submit" class="boton boton-principal">
+                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Registrar solicitud
+            </button>
+            <a class="boton boton-secundario" th:href="@{/admin/solicitudes}">Cancelar</a>
+        </div>
+    </form>
+
+</main>
+
+<footer th:replace="~{fragments/fragmentos :: footer}"></footer>
+
+</body>
+</html>

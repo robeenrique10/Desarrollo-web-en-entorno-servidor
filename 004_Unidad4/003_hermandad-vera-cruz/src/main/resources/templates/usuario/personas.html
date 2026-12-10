@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--/*
+    LISTADO DE PERSONAS (GET /admin/usuarios/personas) -> UsuarioControlador.listarPersonas()
+    - Datos: pagina (Page<PersonaListadoDto>) y texto.
+    - Incluye a las personas sin usuario (invitados). A los menores sin DNI se les muestra "Sin DNI".
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/fragmentos :: head('Personas')}">
+    <meta charset="UTF-8">
+    <title>Personas</title>
+</head>
+<body>
+
+<header th:replace="~{fragments/fragmentos :: header('usuarios')}"></header>
+
+<main class="contenido">
+
+    <div class="cabecera-seccion">
+        <h1>Personas</h1>
+        <a class="boton boton-secundario" th:href="@{/admin/usuarios}">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a usuarios
+        </a>
+    </div>
+    <p class="ayuda">Todas las personas registradas, tengan usuario o hayan sido apuntadas como invitadas.</p>
+
+    <th:block th:replace="~{fragments/fragmentos :: avisos}"></th:block>
+
+    <form class="filtros" th:action="@{/admin/usuarios/personas}" method="get">
+        <div class="campo">
+            <label for="texto">Buscar</label>
+            <input type="search" id="texto" name="texto" th:value="${texto}" autocomplete="off" placeholder="Nombre o DNI">
+        </div>
+        <div class="filtros-botones">
+            <button type="submit" class="boton">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Buscar
+            </button>
+            <a class="boton boton-secundario" th:href="@{/admin/usuarios/personas}">Limpiar</a>
+        </div>
+    </form>
+
+    <section class="listado" aria-label="Listado de personas">
+        <p class="vacio" th:if="${pagina.isEmpty()}">No hay personas que coincidan con la búsqueda.</p>
+
+        <table class="tabla" th:unless="${pagina.isEmpty()}">
+            <thead>
+            <tr>
+                <th scope="col">Nombre completo</th>
+                <th scope="col">DNI</th>
+                <th scope="col">Fecha de nacimiento</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${pagina.content}">
+                <td th:text="${p.nombreCompleto()}">Nombre</td>
+                <td th:text="${p.dni() != null ? p.dni() : 'Sin DNI'}">00000000T</td>
+                <td>
+                    <time th:if="${p.fechaNacimiento() != null}" th:datetime="${p.fechaNacimiento()}"
+                          th:text="${#temporals.format(p.fechaNacimiento(), 'dd/MM/yyyy')}">01/01/2000</time>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <nav th:replace="~{fragments/fragmentos :: paginacion('/admin/usuarios/personas')}"></nav>
+
+</main>
+
+<footer th:replace="~{fragments/fragmentos :: footer}"></footer>
+
+</body>
+</html>

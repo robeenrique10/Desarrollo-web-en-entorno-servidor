@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<!--/*
+    FRAGMENTOS COMUNES DEL PANEL DE ADMINISTRACIÓN
+    Este archivo no es una página: guarda piezas reutilizables (th:fragment) que las vistas insertan con
+    th:replace="~{fragments/fragmentos :: nombre(parámetros)}". Así la cabecera, el pie, las tarjetas, etc. se
+    escriben una sola vez y cualquier cambio se aplica en todas las páginas.
+
+    - head(titulo)           -> <head> con el título de la pestaña, el favicon, Font Awesome (iconos) y style.css.
+    - header(paginaActiva)   -> cabecera con el menú lateral, el escudo y el menú de perfil. paginaActiva marca el
+                                enlace de la sección actual con la clase "activo".
+    - tarjeta(tipo, item)    -> tarjeta de noticia o evento con carrusel de imágenes y menú de acciones. Una sola
+                                tarjeta para los dos tipos: tipo decide la ruta base y qué acciones se muestran.
+    - filtrosOcultos         -> campos ocultos con los filtros actuales, para que tras una acción (publicar,
+                                eliminar...) se vuelva a la misma búsqueda y página.
+    - avisos                 -> mensajes de éxito ("mensaje") o error ("error") que llegan tras una redirección.
+    - paginacion(base)       -> botones de página; formulario GET que conserva los filtros con valor.
+    - footer                 -> pie con redes sociales, enlaces legales y "Volver arriba".
+
+    Decisión: el proyecto no usa JavaScript (requisito). Todo lo interactivo se hace con HTML y CSS:
+      · Menús desplegables, confirmación de eliminar y acciones -> <details>/<summary>.
+      · Carrusel de imágenes -> enlaces a anclas (#noticia-3-img-1) y :target en CSS.
+      · Menú lateral abierto por defecto -> atributo open en <details class="menu">.
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:fragment="head(titulo)">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title th:text="${titulo} + ' · Administración · Hermandad de la Vera Cruz'">Administración</title>
+        <link rel="icon" type="image/png" th:href="@{/images/escudo-veracruz.png}">
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+              crossorigin="anonymous" referrerpolicy="no-referrer">
+        <link rel="stylesheet" th:href="@{/css/style.css}">
+        <!-- <script th:src="@{/js/admin.js}" defer></script> -->
+    </head>
+
+    <body>
+
+    <!-- HEADER -->
+    <header th:fragment="header(paginaActiva)" class="cabecera-admin">
+
+        <div class="cabecera">
+            <!-- Izquierda: menú hamburguesa. Con "open" la barra lateral aparece abierta al cargar cada página;
+                 el botón hamburguesa la oculta o la vuelve a mostrar (sin JS) -->
+            <details class="menu" open>
+                <summary class="boton-menu" aria-label="Abrir o cerrar el menú">
+                    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                </summary>
+
+                <!-- Barra de navegación vertical -->
+                <nav class="menu-lateral" aria-label="Navegación del panel de administración">
+                    <ul>
+                        <li>
+                            <a th:href="@{/admin}" th:classappend="${paginaActiva == 'inicio'} ? 'activo'">
+                                <i class="fa-solid fa-house" aria-hidden="true"></i> Inicio
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/admin/usuarios}" th:classappend="${paginaActiva == 'usuarios'} ? 'activo'">
+                                <i class="fa-solid fa-users" aria-hidden="true"></i> Usuarios
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/admin/noticias}" th:classappend="${paginaActiva == 'noticias'} ? 'activo'">
+                                <i class="fa-solid fa-newspaper" aria-hidden="true"></i> Noticias
+                            </a>
+                        </li>
+                        <li>
+                            <details open>
+                                <summary>
+                                    <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Eventos
+                                    <i class="fa-solid fa-chevron-down flecha" aria-hidden="true"></i>
+                                </summary>
+                                <ul class="submenu">
+                                    <li>
+                                        <a th:href="@{/admin/eventos}"
+                                           th:classappend="${paginaActiva == 'eventos'} ? 'activo'">
+                                            Listado de eventos y actividades
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a th:href="@{/admin/solicitudes}"
+                                           th:classappend="${paginaActiva == 'solicitudes'} ? 'activo'">
+                                            Solicitudes de eventos y actividades
+                                        </a>
+                                    </li>
+                                </ul>
+                            </details>
+                        </li>
+                        <li>
+                            <a th:href="@{/admin/calendario}" th:classappend="${paginaActiva == 'calendario'} ? 'activo'">
+                                <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Calendario
+                            </a>
+                        </li>
+                        <li>
+                            <details open>
+                                <summary>
+                                    <i class="fa-solid fa-images" aria-hidden="true"></i> Galería
+                                    <i class="fa-solid fa-chevron-down flecha" aria-hidden="true"></i>
+                                </summary>
+                                <ul class="submenu">
+                                    <li>
+                                        <a th:href="@{/admin/galeria}"
+                                           th:classappend="${paginaActiva == 'galeria'} ? 'activo'">
+                                            Listado de imágenes
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a th:href="@{/admin/galeria/solicitudes}"
+                                           th:classappend="${paginaActiva == 'galeria-solicitudes'} ? 'activo'">
+                                            Solicitudes de publicación
+                                        </a>
+                                    </li>
+                                </ul>
+                            </details>
+                        </li>
+                    </ul>
+                </nav>
+            </details>
+
+            <!-- Centro: escudo de la hermandad -->
+            <a class="escudo" th:href="@{/admin}" title="Inicio del panel de administración">
+                <img th:src="@{/images/escudo-veracruz.png}" alt="Escudo de la Hermandad de la Vera Cruz">
+            </a>
+
+            <!-- Derecha: botón de perfil (solo visual, no hay inicio de sesión) -->
+            <details class="perfil">
+                <summary class="boton-perfil" aria-label="Menú de perfil">
+                    <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+                </summary>
+                <ul class="menu-perfil">
+                    <li>
+                        <a th:href="@{/admin/perfil}">
+                            <i class="fa-solid fa-user" aria-hidden="true"></i> Perfil
+                        </a>
+                    </li>
+                </ul>
+            </details>
+        </div>
+    </header>
+
+    <!-- TARJETA DE NOTICIA O EVENTO
+         tipo: 'noticia' o 'evento' | item: NoticiaListadoDto o EventoListadoDto -->
+    <article th:fragment="tarjeta(tipo, item)" class="tarjeta"
+             th:with="esNoticia=${tipo == 'noticia'},
+                      base=${esNoticia ? '/admin/noticias' : '/admin/eventos'},
+                      prefijo=${tipo + '-' + item.id()},
+                      imagenes=${esNoticia ? item.imagenes() : null},
+                      fecha=${esNoticia ? item.fechaPublicacion() : item.fechaInicio()},
+                      estado=${item.estado().name()}"
+             th:id="${prefijo}">
+
+        <!-- Izquierda: carrusel de imágenes (flechas con anclas, sin JS) -->
+        <div class="tarjeta-imagenes">
+            <img th:if="${imagenes == null or imagenes.isEmpty()}"
+                 th:src="@{/images/escudo-veracruz.png}" alt="Escudo de la Hermandad de la Vera Cruz">
+
+            <figure th:each="url, i : ${imagenes}" class="diapositiva" th:id="${prefijo + '-img-' + i.index}">
+                <img th:src="@{${url}}" th:alt="${'Imagen ' + i.count + ' de ' + item.titulo()}">
+                <a th:if="${i.size > 1}" class="anterior" aria-label="Imagen anterior"
+                   th:href="${'#' + prefijo + '-img-' + (i.first ? i.size - 1 : i.index - 1)}">
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </a>
+                <a th:if="${i.size > 1}" class="siguiente" aria-label="Imagen siguiente"
+                   th:href="${'#' + prefijo + '-img-' + (i.last ? 0 : i.index + 1)}">
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </a>
+            </figure>
+        </div>
+
+        <!-- Derecha: contenido -->
+        <div class="tarjeta-contenido">
+            <div class="tarjeta-cabecera">
+                <div class="tarjeta-titulos">
+                    <h2 class="tarjeta-titulo" th:text="${item.titulo()}">Título</h2>
+                    <p class="tarjeta-subtitulo" th:if="${item.subtitulo() != null}"
+                       th:text="${item.subtitulo()}">Subtítulo</p>
+                </div>
+
+                <div class="tarjeta-datos">
+                    <span class="etiqueta-tipo" th:text="${esNoticia ? 'Noticia' : 'Evento / Actividad'}">Noticia</span>
+                    <span class="etiqueta-estado" th:text="${item.estado().getEtiqueta()}">Borrador</span>
+                    <time th:if="${fecha != null}" th:datetime="${fecha}"
+                          th:text="${#temporals.format(fecha, 'dd/MM/yyyy HH:mm')}">01/01/2026</time>
+                    <span th:if="${fecha == null}">Sin fecha</span>
+                </div>
+            </div>
+
+            <div class="tarjeta-descripcion">
+                <p th:text="${item.descripcion()}">Descripción</p>
+            </div>
+
+            <!-- Botón de acciones -->
+            <details class="acciones">
+                <summary>
+                    <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i> Acciones
+                </summary>
+                <ul>
+                    <li>
+                        <a th:href="@{${base + '/' + item.id() + '/editar'}}">
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Editar
+                        </a>
+                    </li>
+                    <li th:if="${estado == 'BORRADOR'}">
+                        <form th:action="@{${base + '/' + item.id() + '/publicar'}}" method="post">
+                            <th:block th:replace="~{fragments/fragmentos :: filtrosOcultos}"></th:block>
+                            <button type="submit">
+                                <i class="fa-solid fa-upload" aria-hidden="true"></i> Publicar
+                            </button>
+                        </form>
+                    </li>
+                    <li th:if="${esNoticia and estado == 'PUBLICADO'}">
+                        <form th:action="@{${base + '/' + item.id() + '/archivar'}}" method="post">
+                            <th:block th:replace="~{fragments/fragmentos :: filtrosOcultos}"></th:block>
+                            <button type="submit">
+                                <i class="fa-solid fa-box-archive" aria-hidden="true"></i> Archivar
+                            </button>
+                        </form>
+                    </li>
+                    <li th:unless="${esNoticia}">
+                        <a th:href="@{/admin/solicitudes(eventoId=${item.id()})}">
+                            <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Ver solicitudes
+                        </a>
+                    </li>
+                    <!-- Eliminar pide confirmación con otro <details> -->
+                    <li>
+                        <details class="confirmar-eliminar">
+                            <summary>
+                                <i class="fa-solid fa-trash" aria-hidden="true"></i> Eliminar
+                            </summary>
+                            <form th:action="@{${base + '/' + item.id() + '/eliminar'}}" method="post">
+                                <th:block th:replace="~{fragments/fragmentos :: filtrosOcultos}"></th:block>
+                                <p>¿Seguro que quieres eliminarlo?</p>
+                                <button type="submit">Sí, eliminar</button>
+                            </form>
+                        </details>
+                    </li>
+                </ul>
+            </details>
+        </div>
+    </article>
+
+    <!-- Filtros del listado en campos ocultos, para volver a la misma vista tras una acción -->
+    <th:block th:fragment="filtrosOcultos">
+        <input type="hidden" name="texto" th:if="${texto != null}" th:value="${texto}">
+        <input type="hidden" name="tema" th:if="${temaSeleccionado != null}" th:value="${temaSeleccionado}">
+        <input type="hidden" name="eventoId" th:if="${eventoId != null}" th:value="${eventoId}">
+        <input type="hidden" name="sort" th:if="${param.sort != null}" th:value="${param.sort[0]}">
+        <input type="hidden" name="page" th:if="${pagina != null}" th:value="${pagina.number}">
+    </th:block>
+
+    <!-- AVISOS: mensajes de éxito o error que llegan como parámetros de la URL (?mensaje=... / ?error=...)
+         tras la redirección de una acción -->
+    <th:block th:fragment="avisos">
+        <p class="aviso aviso-ok" th:if="${param.mensaje != null}" th:text="${param.mensaje[0]}" role="status">Mensaje</p>
+        <p class="aviso aviso-error" th:if="${param.error != null}" th:text="${param.error[0]}" role="alert">Error</p>
+    </th:block>
+
+    <!-- PAGINACIÓN de un listado (pagina: Page<...>)
+         Es un formulario GET: solo se envían los filtros que tienen valor y el botón pulsado manda "page". -->
+    <nav th:fragment="paginacion(base)" th:if="${pagina != null and pagina.totalPages > 1}"
+         class="paginacion" aria-label="Paginación">
+        <form th:action="@{${base}}" method="get">
+            <input type="hidden" name="texto" th:if="${texto != null and !texto.isBlank()}" th:value="${texto}">
+            <input type="hidden" name="tema" th:if="${temaSeleccionado != null}" th:value="${temaSeleccionado}">
+            <input type="hidden" name="eventoId" th:if="${eventoId != null}" th:value="${eventoId}">
+            <input type="hidden" name="sort" th:if="${param.sort != null}" th:value="${param.sort[0]}">
+
+            <button type="submit" name="page" th:value="${pagina.number - 1}"
+                    th:disabled="${!pagina.hasPrevious()}" aria-label="Página anterior">
+                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+
+            <button type="submit" name="page" th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
+                    th:value="${i}" th:text="${i + 1}"
+                    th:classappend="${i == pagina.number} ? 'actual'"
+                    th:attr="aria-current=${i == pagina.number} ? 'page'">1</button>
+
+            <button type="submit" name="page" th:value="${pagina.number + 1}"
+                    th:disabled="${!pagina.hasNext()}" aria-label="Página siguiente">
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+        </form>
+        <p class="paginacion-info"
+           th:text="|Página ${pagina.number + 1} de ${pagina.totalPages} · ${pagina.totalElements} resultados|">
+            Página 1 de 1
+        </p>
+    </nav>
+
+    <!-- FOOTER -->
+    <footer th:fragment="footer" class="pie">
+        <!-- Izquierda: redes sociales -->
+        <ul class="redes">
+            <li>
+                <a href="https://x.com/VeraCruzAlbaida" target="_blank" rel="noopener" aria-label="Twitter / X">
+                    <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
+                </a>
+            </li>
+            <li>
+                <a href="https://www.instagram.com/veracruzalbaida/" target="_blank" rel="noopener" aria-label="Instagram">
+                    <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+                </a>
+            </li>
+            <li>
+                <a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook">
+                    <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+                </a>
+            </li>
+        </ul>
+
+        <!-- Centro: enlaces legales -->
+        <ul class="enlaces-legales">
+            <li><a th:href="@{/contacto}">Contacto</a></li>
+            <li><a th:href="@{/aviso-legal}">Aviso legal</a></li>
+            <li><a th:href="@{/politica-privacidad}">Política de privacidad</a></li>
+        </ul>
+
+        <!-- Derecha: volver arriba -->
+        <a href="#" class="volver-arriba" aria-label="Volver arriba">
+            <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+            <span>Volver arriba</span>
+        </a>
+    </footer>
+
+    </body>
+</html>

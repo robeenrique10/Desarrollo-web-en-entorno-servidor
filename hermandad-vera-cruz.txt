@@ -1,0 +1,94 @@
+hermandad-vera-cruz/
+├── README.md                                   [+] dominio, SQL de PostgreSQL, rutas, capas, casos probados
+├── pom.xml                                     [~] driver de PostgreSQL en lugar del de MariaDB
+└── src/
+    ├── main/
+    │   ├── java/com/JoseEnriqueRodriguezBenitez/hermandad_vera_cruz/
+    │   │   ├── HermandadVeraCruzApplication.java      [✔]
+    │   │   │
+    │   │   ├── config/
+    │   │   │   └── CargaInicial.java                  [+] CommandLineRunner, solo si count() == 0
+    │   │   │
+    │   │   ├── controlador/
+    │   │   │   ├── NoticiaControlador.java            [+] listado, alta, edición, publicar, borrar
+    │   │   │   ├── EventoControlador.java             [+] listado, alta, edición, cambio de estado, borrar
+    │   │   │   ├── UsuarioControlador.java            [+] listado con recuento, alta y borrar
+    │   │   │   ├── SolicitudControlador.java          [+] apuntarse a un evento con invitados
+    │   │   │   └── InicioControlador.java             [+] opcional: redirige "/" al listado
+    │   │   │
+    │   │   ├── dto/
+    │   │   │   ├── formulario/
+    │   │   │   │   ├── NoticiaFormulario.java         		[✔]
+    │   │   │   │   ├── EventoFormulario.java          		[✔]
+    │   │   │   │   ├── SolicitudFormulario.java       		[✔]
+    │   │   │   │   ├── InvitadoFormulario.java        		[✔]
+    │   │   │   │   ├── UsuarioRegistroFormulario.java 		[✔]
+    │   │   │   └── listadodto/
+    │   │   │       ├── NoticiaListadoDto.java         [✔]
+    │   │   │       ├── EventoListadoDto.java          [✔]
+    │   │   │       ├── UsuarioListadoDto.java         [✔] 
+    │   │   │       ├── SolicitudListadoDto.java       [✔]
+    │   │   │       ├── EventoSolicitudDto.java        [✔]
+    │   │   │       └── PersonaListadoDto.java         [✔]
+    │   │   │
+    │   │   ├── excepcion/                              [✔] 
+    │   │   │   ├── RecursoNoEncontradoException.java  [✔]
+    │   │   │   └── ManejadorExcepciones.java          [✔]
+    │   │   │   └── ReglaNegocioException.java         [✔]
+    │   │   │
+    │   │   ├── modelo/
+    │   │   │   ├── Noticia.java                       [✔]
+    │   │   │   ├── Usuario.java                       [✔]
+    │   │   │   ├── Evento.java                        [✔]
+    │   │   │   ├── Solicita.java                      [✔]
+    │   │   │   ├── RolUsuario.java                    [✔]
+    │   │   │   ├── Persona.java                       [✔]
+    │   │   │   ├── Tema.java                          [✔]
+    │   │   │   ├── EstadoEvento.java                  [✔]
+    │   │   │   ├── EstadoNoticia.java                 [✔]
+    │   │   │   ├── EstadoSolicitud.java               [✔]
+    │   │   │   └── Imagen.java                        [✔]
+    │   │   │
+    │   │   ├── repositorio/
+    │   │   │   ├── NoticiaRepositorio.java            [✔]
+    │   │   │   ├── EventoRepositorio.java             [✔]
+    │   │   │   ├── UsuarioRepositorio.java            [✔]
+    │   │   │   ├── PersonaRepositorio.java            [✔]
+    │   │   │   └── SolicitudRepositorio.java          [✔]
+    │   │   │
+    │   │   ├── servicio/
+    │   │   │   ├── NoticiaServicio.java               [+] @Transactional, publicar y archivar
+    │   │   │   ├── EventoServicio.java                [+] @Transactional, cambio de estado
+    │   │   │   ├── UsuarioServicio.java               [+] crea Persona y luego Usuario
+    │   │   │   └── SolicitudServicio.java             [+] busca o crea las personas invitadas
+    │   │   │
+    │   │   └── validacion/
+    │   │       ├── DniValido.java                     [✔]
+    │   │       └── DniValidator.java                  [✔]
+    │   │
+    │   └── resources/
+    │       ├── application.properties                 [✔] URL de PostgreSQL, sin clave por defecto
+    │       ├── static/
+    │       │   └── css/
+    │       │       └── estilos.css                    [+] legible en escritorio y móvil
+    │       └── templates/
+    │           ├── fragmentos/
+    │           │   └── layout.html                    [+] cabecera, navegación y pie (th:fragment)
+    │           ├── noticias/
+    │           │   ├── lista.html                     [+]
+    │           │   └── formulario.html                [+]
+    │           ├── eventos/
+    │           │   ├── lista.html                     [+]
+    │           │   └── formulario.html                [+]
+    │           ├── usuarios/
+    │           │   ├── lista.html                     [+] con número de noticias y botón de borrar
+    │           │   └── formulario.html                [+]
+    │           ├── solicitudes/
+    │           │   ├── lista.html                     [+]
+    │           │   └── formulario.html                [+]
+    │           └── error/
+    │               ├── 404.html                       [+]
+    │               └── 409.html                       [+]
+    │
+    └── test/
+        └── .../HermandadVeraCruzApplicationTests.java [✔] bórralo: falla sin la BD levantada

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--/*
+    PÁGINA 409 (conflicto de integridad)
+    - La muestra ManejadorGlobalExcepciones cuando la base de datos rechaza una operación
+      (DataIntegrityViolationException): borrar algo que otra tabla todavía usa, o guardar un valor único repetido.
+    - ${mensaje}: explicación sencilla para el usuario.
+    - ${detalleTecnico}: el mensaje real de PostgreSQL, dentro de un <details> para que no moleste pero se pueda
+      consultar al depurar.
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/fragmentos :: head('No se puede completar la operación')}">
+    <meta charset="UTF-8">
+    <title>No se puede completar la operación</title>
+</head>
+<body>
+
+<header th:replace="~{fragments/fragmentos :: header('')}"></header>
+
+<main class="contenido">
+
+    <div class="cabecera-seccion">
+        <h1>No se puede completar la operación</h1>
+    </div>
+
+    <p class="aviso aviso-error" role="alert" th:text="${mensaje}">
+        No se puede completar la operación.
+    </p>
+
+    <details class="detalle-tecnico" th:if="${detalleTecnico != null}">
+        <summary>Ver detalle técnico</summary>
+        <pre th:text="${detalleTecnico}">Detalle de la base de datos</pre>
+    </details>
+
+    <a class="boton boton-principal" th:href="@{/admin/eventos}">
+        <i class="fa-solid fa-house" aria-hidden="true"></i> Volver al panel
+    </a>
+
+</main>
+
+<footer th:replace="~{fragments/fragmentos :: footer}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<!--/*
+    LISTADO DE USUARIOS (GET /admin/usuarios) -> UsuarioControlador.listar()
+    - Datos: pagina (Page<UsuarioListadoDto>) y texto.
+    - Buscador libre (nombre, usuario, correo o DNI) y tabla con acciones: ficha, editar y ver solicitudes.
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/fragmentos :: head('Usuarios')}">
+    <meta charset="UTF-8">
+    <title>Usuarios</title>
+</head>
+<body>
+
+<header th:replace="~{fragments/fragmentos :: header('usuarios')}"></header>
+
+<main class="contenido">
+
+    <div class="cabecera-seccion">
+        <h1>Usuarios</h1>
+        <div class="botones">
+            <a class="boton boton-secundario" th:href="@{/admin/usuarios/personas}">
+                <i class="fa-solid fa-address-book" aria-hidden="true"></i> Ver todas las personas
+            </a>
+            <a class="boton boton-principal" th:href="@{/admin/usuarios/nuevo}">
+                <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Nuevo usuario
+            </a>
+        </div>
+    </div>
+
+    <th:block th:replace="~{fragments/fragmentos :: avisos}"></th:block>
+
+    <form class="filtros" th:action="@{/admin/usuarios}" method="get">
+        <div class="campo">
+            <label for="texto">Buscar</label>
+            <input type="search" id="texto" name="texto" th:value="${texto}" autocomplete="off" placeholder="Nombre, usuario, correo o DNI">
+        </div>
+        <div class="filtros-botones">
+            <button type="submit" class="boton">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Buscar
+            </button>
+            <a class="boton boton-secundario" th:href="@{/admin/usuarios}">Limpiar</a>
+        </div>
+    </form>
+
+    <section class="listado" aria-label="Listado de usuarios">
+        <p class="vacio" th:if="${pagina.isEmpty()}">No hay usuarios que coincidan con la búsqueda.</p>
+
+        <table class="tabla" th:unless="${pagina.isEmpty()}">
+            <thead>
+            <tr>
+                <th scope="col">Usuario</th>
+                <th scope="col">Nombre completo</th>
+                <th scope="col">DNI</th>
+                <th scope="col">Correo</th>
+                <th scope="col">Nº hermano</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${pagina.content}">
+                <td th:text="${u.nombreUsuario()}">usuario</td>
+                <td th:text="${u.nombreCompleto()}">Nombre</td>
+                <td th:text="${u.dni()}">00000000T</td>
+                <td><a th:href="|mailto:${u.email()}|" th:text="${u.email()}">correo</a></td>
+                <td th:text="${u.numeroHermano() != null ? u.numeroHermano() : '—'}">—</td>
+                <td><span class="etiqueta-rol" th:text="${u.rolUsuario().getRol()}">registrado</span></td>
+                <td>
+                    <details class="acciones">
+                        <summary>
+                            <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i> Acciones
+                        </summary>
+                        <ul>
+                            <li>
+                                <a th:href="@{/admin/usuarios/{id}(id=${u.id()})}">
+                                    <i class="fa-solid fa-eye" aria-hidden="true"></i> Ver ficha
+                                </a>
+                            </li>
+                            <li>
+                                <a th:href="@{/admin/usuarios/{id}/editar(id=${u.id()})}">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Editar
+                                </a>
+                            </li>
+                            <li>
+                                <a th:href="@{/admin/solicitudes/usuario/{id}(id=${u.id()})}">
+                                    <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Ver solicitudes
+                                </a>
+                            </li>
+                        </ul>
+                    </details>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <nav th:replace="~{fragments/fragmentos :: paginacion('/admin/usuarios')}"></nav>
+
+</main>
+
+<footer th:replace="~{fragments/fragmentos :: footer}"></footer>
+
+</body>
+</html>

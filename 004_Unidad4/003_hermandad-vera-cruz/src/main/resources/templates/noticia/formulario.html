@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!--/*
+    FORMULARIO DE NOTICIA (alta y edición) -> NoticiaControlador
+    - Datos: formulario (NoticiaFormulario), autores (para el <select>), todosLosTemas y noticiaId (null en un alta).
+    - enctype="multipart/form-data": obligatorio para poder enviar archivos (campo archivos, las imágenes).
+    - El input file no usa th:field porque un navegador no permite rellenar un input file con valores previos.
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/fragmentos :: head(${noticiaId == null ? 'Nueva noticia' : 'Editar noticia'})}">
+    <meta charset="UTF-8">
+    <title>Noticia</title>
+</head>
+<body>
+
+<header th:replace="~{fragments/fragmentos :: header('noticias')}"></header>
+
+<main class="contenido">
+
+    <div class="cabecera-seccion">
+        <h1 th:text="${noticiaId == null ? 'Nueva noticia' : 'Editar noticia'}">Nueva noticia</h1>
+        <a class="boton boton-secundario" th:href="@{/admin/noticias}">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver al listado
+        </a>
+    </div>
+
+    <!-- Alta: POST /admin/noticias | Edición: POST /admin/noticias/{id}
+         multipart/form-data para poder enviar las imágenes (campo archivos) -->
+    <form class="formulario" method="post" enctype="multipart/form-data" novalidate
+          th:action="${noticiaId == null} ? @{/admin/noticias} : @{/admin/noticias/{id}(id=${noticiaId})}"
+          th:object="${formulario}">
+
+        <div class="aviso aviso-error" th:if="${#fields.hasGlobalErrors()}" role="alert">
+            <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error global</p>
+        </div>
+
+        <!-- CONTENIDO -->
+        <fieldset>
+            <legend>Contenido</legend>
+
+            <div class="campo">
+                <label for="titulo">Título *</label>
+                <input type="text" th:field="*{titulo}" maxlength="150" required
+                       th:classappend="${#fields.hasErrors('titulo')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="subtitulo">Subtítulo</label>
+                <input type="text" th:field="*{subtitulo}" maxlength="150"
+                       th:classappend="${#fields.hasErrors('subtitulo')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('subtitulo')}" th:errors="*{subtitulo}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="descripcion">Cuerpo de la noticia *</label>
+                <textarea th:field="*{descripcion}" rows="10" maxlength="4000" required
+                          th:classappend="${#fields.hasErrors('descripcion')} ? 'campo-error'"></textarea>
+                <p class="error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}">Error</p>
+            </div>
+        </fieldset>
+
+        <!-- AUTOR E IMÁGENES -->
+        <fieldset>
+            <legend>Autor e imágenes</legend>
+
+            <div class="campo">
+                <label for="autorId">Autor *</label>
+                <select th:field="*{autorId}" required
+                        th:classappend="${#fields.hasErrors('autorId')} ? 'campo-error'">
+                    <option value="">Elige un autor</option>
+                    <option th:each="a : ${autores}"
+                            th:value="${a.id()}"
+                            th:text="|${a.nombreCompleto()} (${a.nombreUsuario()})|">Autor</option>
+                </select>
+                <p class="error" th:if="${#fields.hasErrors('autorId')}" th:errors="*{autorId}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="archivos">Imágenes</label>
+                <!-- Sin th:field: un input file no puede rellenarse con valores previos -->
+                <input type="file" id="archivos" name="archivos" accept="image/*" multiple>
+                <p class="ayuda">Puedes seleccionar varias imágenes a la vez.</p>
+            </div>
+        </fieldset>
+
+        <!-- TEMAS -->
+        <fieldset th:classappend="${#fields.hasErrors('temas')} ? 'campo-error'">
+            <legend>Temas *</legend>
+
+            <ul class="lista-temas">
+                <li th:each="t : ${todosLosTemas}">
+                    <input type="checkbox" th:field="*{temas}" th:value="${t.name()}">
+                    <label th:for="${#ids.prev('temas')}" th:text="${t.etiqueta}">Tema</label>
+                </li>
+            </ul>
+            <p class="error" th:if="${#fields.hasErrors('temas')}" th:errors="*{temas}">Error</p>
+        </fieldset>
+
+        <div class="formulario-botones">
+            <button type="submit" class="boton boton-principal">
+                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                <span th:text="${noticiaId == null ? 'Crear como borrador' : 'Guardar cambios'}">Guardar</span>
+            </button>
+            <a class="boton boton-secundario" th:href="@{/admin/noticias}">Cancelar</a>
+        </div>
+    </form>
+
+</main>
+
+<footer th:replace="~{fragments/fragmentos :: footer}"></footer>
+
+</body>
+</html>

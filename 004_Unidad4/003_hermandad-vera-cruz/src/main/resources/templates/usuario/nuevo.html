@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!--/*
+    ALTA DE USUARIO (GET /admin/usuarios/nuevo y POST /admin/usuarios) -> UsuarioControlador.nuevo()/crear()
+    - Datos: formulario (UsuarioRegistroFormulario).
+    - autocomplete="new-password" le indica al navegador que es una contraseña nueva (no rellena la guardada).
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/fragmentos :: head('Nuevo usuario')}">
+    <meta charset="UTF-8">
+    <title>Nuevo usuario</title>
+</head>
+<body>
+
+<header th:replace="~{fragments/fragmentos :: header('usuarios')}"></header>
+
+<main class="contenido">
+
+    <div class="cabecera-seccion">
+        <h1>Nuevo usuario</h1>
+        <a class="boton boton-secundario" th:href="@{/admin/usuarios}">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a usuarios
+        </a>
+    </div>
+
+    <form class="formulario" th:action="@{/admin/usuarios}" method="post" th:object="${formulario}" novalidate>
+
+        <div class="aviso aviso-error" th:if="${#fields.hasGlobalErrors()}" role="alert">
+            <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error global</p>
+        </div>
+
+        <!-- DATOS PERSONALES -->
+        <fieldset>
+            <legend>Datos personales</legend>
+
+            <div class="campo">
+                <label for="nombreCompleto">Nombre completo *</label>
+                <input type="text" th:field="*{nombreCompleto}" maxlength="100" required
+                       th:classappend="${#fields.hasErrors('nombreCompleto')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('nombreCompleto')}" th:errors="*{nombreCompleto}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="dni">DNI *</label>
+                <input type="text" th:field="*{dni}" maxlength="9" required
+                       th:classappend="${#fields.hasErrors('dni')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('dni')}" th:errors="*{dni}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="fechaNacimiento">Fecha de nacimiento *</label>
+                <input type="date" th:field="*{fechaNacimiento}" required
+                       th:classappend="${#fields.hasErrors('fechaNacimiento')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('fechaNacimiento')}" th:errors="*{fechaNacimiento}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="telefono">Teléfono</label>
+                <input type="tel" th:field="*{telefono}" maxlength="15"
+                       th:classappend="${#fields.hasErrors('telefono')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}">Error</p>
+            </div>
+        </fieldset>
+
+        <!-- DATOS DE ACCESO -->
+        <fieldset>
+            <legend>Datos de acceso</legend>
+
+            <div class="campo">
+                <label for="email">Correo electrónico *</label>
+                <input type="email" th:field="*{email}" maxlength="120" required
+                       th:classappend="${#fields.hasErrors('email')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="contrasena">Contraseña *</label>
+                <input type="password" th:field="*{contrasena}" minlength="8" maxlength="72" required
+                       autocomplete="new-password"
+                       th:classappend="${#fields.hasErrors('contrasena')} ? 'campo-error'">
+                <p class="ayuda">Entre 8 y 72 caracteres.</p>
+                <p class="error" th:if="${#fields.hasErrors('contrasena')}" th:errors="*{contrasena}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="confirmarContrasena">Repite la contraseña *</label>
+                <input type="password" th:field="*{confirmarContrasena}" maxlength="72" required
+                       autocomplete="new-password"
+                       th:classappend="${#fields.hasErrors('confirmarContrasena') or #fields.hasErrors('contrasenasCoinciden')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('confirmarContrasena')}" th:errors="*{confirmarContrasena}">Error</p>
+                <!-- @AssertTrue isContrasenasCoinciden() -->
+                <p class="error" th:if="${#fields.hasErrors('contrasenasCoinciden')}" th:errors="*{contrasenasCoinciden}">Error</p>
+            </div>
+        </fieldset>
+
+        <div class="formulario-botones">
+            <button type="submit" class="boton boton-principal">
+                <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Crear usuario
+            </button>
+            <a class="boton boton-secundario" th:href="@{/admin/usuarios}">Cancelar</a>
+        </div>
+    </form>
+
+</main>
+
+<footer th:replace="~{fragments/fragmentos :: footer}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!--/*
+    EDICIÓN DE USUARIO (GET /admin/usuarios/{id}/editar y POST /admin/usuarios/{id}) -> UsuarioControlador
+    - Datos: formulario (UsuarioEdicionFormulario), usuarioId y todosLosRoles (para el <select> de rol).
+    - No incluye nombre de usuario ni contraseña: no se editan desde aquí.
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/fragmentos :: head('Editar usuario')}">
+    <meta charset="UTF-8">
+    <title>Editar usuario</title>
+</head>
+<body>
+
+<header th:replace="~{fragments/fragmentos :: header('usuarios')}"></header>
+
+<main class="contenido">
+
+    <div class="cabecera-seccion">
+        <h1>Editar usuario</h1>
+        <a class="boton boton-secundario" th:href="@{/admin/usuarios/{id}(id=${usuarioId})}">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a la ficha
+        </a>
+    </div>
+
+    <form class="formulario" th:action="@{/admin/usuarios/{id}(id=${usuarioId})}" method="post"
+          th:object="${formulario}" novalidate>
+
+        <div class="aviso aviso-error" th:if="${#fields.hasGlobalErrors()}" role="alert">
+            <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error global</p>
+        </div>
+
+        <!-- DATOS PERSONALES -->
+        <fieldset>
+            <legend>Datos personales</legend>
+
+            <div class="campo">
+                <label for="nombreCompleto">Nombre completo *</label>
+                <input type="text" th:field="*{nombreCompleto}" maxlength="100" required
+                       th:classappend="${#fields.hasErrors('nombreCompleto')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('nombreCompleto')}" th:errors="*{nombreCompleto}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="dni">DNI *</label>
+                <input type="text" th:field="*{dni}" maxlength="9" required
+                       th:classappend="${#fields.hasErrors('dni')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('dni')}" th:errors="*{dni}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="fechaNacimiento">Fecha de nacimiento *</label>
+                <input type="date" th:field="*{fechaNacimiento}" required
+                       th:classappend="${#fields.hasErrors('fechaNacimiento')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('fechaNacimiento')}" th:errors="*{fechaNacimiento}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="telefono">Teléfono</label>
+                <input type="tel" th:field="*{telefono}" maxlength="15"
+                       th:classappend="${#fields.hasErrors('telefono')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}">Error</p>
+            </div>
+        </fieldset>
+
+        <!-- DATOS DE LA HERMANDAD -->
+        <fieldset>
+            <legend>Cuenta y hermandad</legend>
+
+            <div class="campo">
+                <label for="email">Correo electrónico *</label>
+                <input type="email" th:field="*{email}" maxlength="120" required
+                       th:classappend="${#fields.hasErrors('email')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="numeroHermano">Número de hermano</label>
+                <input type="number" th:field="*{numeroHermano}" min="1" placeholder="No es hermano"
+                       th:classappend="${#fields.hasErrors('numeroHermano')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('numeroHermano')}" th:errors="*{numeroHermano}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="rolUsuario">Rol *</label>
+                <select th:field="*{rolUsuario}" required
+                        th:classappend="${#fields.hasErrors('rolUsuario')} ? 'campo-error'">
+                    <option value="">Elige un rol</option>
+                    <option th:each="r : ${todosLosRoles}"
+                            th:value="${r.name()}"
+                            th:text="${r.getRol()}">rol</option>
+                </select>
+                <p class="error" th:if="${#fields.hasErrors('rolUsuario')}" th:errors="*{rolUsuario}">Error</p>
+            </div>
+        </fieldset>
+
+        <p class="ayuda">El nombre de usuario y la contraseña no se modifican desde aquí.</p>
+
+        <div class="formulario-botones">
+            <button type="submit" class="boton boton-principal">
+                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Guardar cambios
+            </button>
+            <a class="boton boton-secundario" th:href="@{/admin/usuarios/{id}(id=${usuarioId})}">Cancelar</a>
+        </div>
+    </form>
+
+</main>
+
+<footer th:replace="~{fragments/fragmentos :: footer}"></footer>
+
+</body>
+</html>

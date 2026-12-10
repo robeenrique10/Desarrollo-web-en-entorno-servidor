@@ -1,0 +1,1472 @@
+/* ==========================================================================
+   Guía de Estilo Web · Hermandad de la Vera+Cruz de Albaida del Aljarafe
+   Sistema de diseño CSS puro (sin dependencias JS)
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    /* Paleta cromática oficial */
+    --verde-primario: #1E4620;
+    --verde-claro: #2E6631;
+    --oro-heraldico: #887137;
+    --oro-luminoso: #B89D58;
+    --blanco-marfil: #FAF8F5;
+    --gris-pizarra: #1C1F1D;
+    --rojo: #5E1E10;
+
+    /* Variantes de interacción y superficies */
+    --rojo-hover: #47150A;
+    --superficie: #FFFFFF;
+    --superficie-suave: #F3EFE6;
+    --borde-suave: #E2DDD2;
+    --borde-campo: #D4CEC0;
+    --texto-secundario: #555B57;
+
+    /* Fondos y tonos para estados / avisos */
+    --fondo-ok: #EAF3EB;
+    --fondo-aviso: #F8F2E2;
+    --fondo-error: #F8ECE9;
+
+    /* Tipografía */
+    --fuente-titulos: 'Cormorant Garamond', Georgia, serif;
+    --fuente-cuerpo: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+    /* Medidas y radios */
+    --radio-boton: 8px;
+    --radio-tarjeta: 12px;
+    --ancho-maximo: 1200px;
+    --ancho-menu: 280px;      /* ancho de la barra lateral */
+    --alto-cabecera: 80px;    /* alto fijo de la cabecera (sin el borde dorado de 3px) */
+    --sombra-tarjeta: 0 4px 18px rgba(28, 31, 29, 0.06);
+    --sombra-flotante: 0 12px 30px rgba(28, 31, 29, 0.14);
+}
+
+/* ==========================================================================
+   Reset base y tipografía
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--blanco-marfil);
+    color: var(--gris-pizarra);
+    font-family: var(--fuente-cuerpo);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--fuente-titulos);
+    color: var(--verde-primario);
+    margin-top: 0;
+    letter-spacing: -0.01em;
+}
+
+h1 {
+    font-size: clamp(2.15rem, 3vw, 2.75rem); /* 40–44px en escritorio */
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 0;
+}
+
+h2 {
+    font-size: clamp(1.65rem, 2.2vw, 2rem); /* 30–32px */
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+}
+
+h3 {
+    font-size: clamp(1.3rem, 1.6vw, 1.5rem); /* 22–24px */
+    font-weight: 600;
+    line-height: 1.25;
+    margin-bottom: 0.75rem;
+}
+
+p {
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+}
+
+a {
+    color: var(--verde-claro);
+    text-decoration: none;
+    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+a:hover {
+    color: var(--verde-primario);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--oro-luminoso);
+    outline-offset: 2px;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+/* ==========================================================================
+   Cabecera oficial (Header) y navegación con <details>
+   ========================================================================== */
+
+.cabecera-admin {
+    background-color: var(--verde-primario);
+    color: var(--blanco-marfil);
+    border-bottom: 3px solid var(--oro-heraldico);
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* La cabecera ocupa todo el ancho para que el botón hamburguesa quede encima de la barra lateral */
+.cabecera {
+    height: var(--alto-cabecera);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: relative;
+}
+
+/* Escudo oficial: proporción 1:1 intacta, sin recortes ni filtros */
+.escudo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.15rem;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+}
+
+.escudo:hover {
+    transform: scale(1.03);
+}
+
+.escudo img {
+    width: 54px;
+    height: 54px;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+}
+
+/* Botones de menú y perfil en cabecera (iconos 20px según guía) */
+.menu,
+.perfil {
+    position: relative;
+}
+
+.menu > summary,
+.perfil > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.menu > summary::-webkit-details-marker,
+.perfil > summary::-webkit-details-marker {
+    display: none;
+}
+
+.boton-menu,
+.boton-perfil {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 0.75rem;
+    border-radius: var(--radio-boton);
+    border: 1.5px solid rgba(184, 157, 88, 0.45);
+    background-color: rgba(250, 248, 245, 0.06);
+    color: var(--blanco-marfil);
+    font-size: 20px;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.boton-menu:hover,
+.boton-perfil:hover,
+.menu[open] > .boton-menu,
+.perfil[open] > .boton-perfil {
+    background-color: rgba(184, 157, 88, 0.16);
+    border-color: var(--oro-luminoso);
+    color: var(--oro-luminoso);
+}
+
+/* Barra lateral: fija a la izquierda, desde debajo de la cabecera hasta el final de la pantalla.
+   Solo se ve cuando <details class="menu"> está abierto (por defecto lo está). */
+.menu-lateral {
+    position: fixed;
+    top: calc(var(--alto-cabecera) + 3px);
+    left: 0;
+    bottom: 0;
+    width: var(--ancho-menu);
+    overflow-y: auto;
+    background-color: var(--verde-primario);
+    border-right: 3px solid var(--oro-heraldico);
+    padding: 1rem 0.75rem;
+    z-index: 250;
+}
+
+/* Con la barra abierta, el contenido y el pie se desplazan a la derecha para no quedar tapados.
+   El contenido sigue centrado (máx. 1200px) en el espacio que queda libre. */
+main.contenido,
+.pie {
+    transition: margin-left 0.2s ease;
+}
+
+body:has(.menu[open]) main.contenido {
+    width: auto;
+    margin-left: calc(var(--ancho-menu) + max(0px, (100% - var(--ancho-menu) - var(--ancho-maximo)) / 2));
+    margin-right: auto;
+}
+
+body:has(.menu[open]) .pie {
+    margin-left: var(--ancho-menu);
+}
+
+.menu-lateral ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.menu-lateral a,
+.menu-lateral details > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--radio-boton);
+    color: var(--blanco-marfil);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.menu-lateral details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.menu-lateral a i,
+.menu-lateral details > summary i:first-child {
+    width: 1.25em;
+    text-align: center;
+    font-size: 18px;
+    color: var(--oro-luminoso);
+    flex-shrink: 0;
+}
+
+.menu-lateral .flecha {
+    margin-left: auto;
+    font-size: 0.8rem;
+    color: var(--oro-luminoso);
+    transition: transform 0.2s ease;
+}
+
+.menu-lateral details[open] > summary .flecha {
+    transform: rotate(180deg);
+}
+
+.menu-lateral a:hover,
+.menu-lateral details > summary:hover {
+    background-color: rgba(250, 248, 245, 0.1);
+    color: var(--oro-luminoso);
+}
+
+.menu-lateral a.activo {
+    background-color: var(--verde-claro);
+    color: var(--blanco-marfil);
+    box-shadow: inset 3px 0 0 var(--oro-luminoso);
+}
+
+.menu-lateral .submenu {
+    margin-top: 0.25rem;
+    margin-left: 1.25rem;
+    padding-left: 0.75rem;
+    border-left: 1.5px solid rgba(184, 157, 88, 0.45);
+}
+
+.menu-lateral .submenu a {
+    font-size: 14px;
+    font-weight: 500;
+    padding: 0.5rem 0.75rem;
+}
+
+/* Menú desplegable de perfil */
+.menu-perfil {
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    right: 0;
+    min-width: 210px;
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem;
+    background-color: var(--superficie);
+    border: 1px solid var(--borde-suave);
+    border-top: 3px solid var(--oro-heraldico);
+    border-radius: var(--radio-tarjeta);
+    box-shadow: var(--sombra-flotante);
+    z-index: 250;
+}
+
+.menu-perfil li + li {
+    margin-top: 0.2rem;
+}
+
+.menu-perfil a {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.6rem 0.85rem;
+    border-radius: 6px;
+    color: var(--gris-pizarra);
+    font-family: var(--fuente-cuerpo);
+    font-size: 15px;
+    font-weight: 600;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.menu-perfil a:hover {
+    background-color: var(--superficie-suave);
+    color: var(--verde-primario);
+}
+
+
+/* ==========================================================================
+   Contenedor principal y cabecera de sección
+   ========================================================================== */
+
+.contenido {
+    flex: 1;
+    width: 100%;
+    max-width: var(--ancho-maximo);
+    margin: 0 auto;
+    padding: 2.25rem 1.5rem 3.5rem;
+}
+
+.cabecera-seccion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1.5px solid rgba(136, 113, 55, 0.4);
+}
+
+.botones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* ==========================================================================
+   Botones de interfaz (CTA, Secundario y Alerta)
+   ========================================================================== */
+
+.boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--radio-boton);
+    border: 2px solid var(--verde-claro);
+    background-color: var(--verde-claro);
+    color: var(--blanco-marfil);
+    font-family: var(--fuente-cuerpo);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+.boton i {
+    font-size: 16px;
+}
+
+.boton:hover,
+.boton-principal:hover {
+    background-color: var(--verde-primario);
+    border-color: var(--verde-primario);
+    color: var(--blanco-marfil);
+}
+
+.boton:active {
+    transform: translateY(1px);
+}
+
+.boton-principal {
+    background-color: var(--verde-claro);
+    border-color: var(--verde-claro);
+    color: var(--blanco-marfil);
+}
+
+.boton-secundario {
+    background-color: transparent;
+    border: 2px solid var(--verde-primario);
+    color: var(--verde-primario);
+}
+
+.boton-secundario:hover {
+    background-color: var(--verde-primario);
+    border-color: var(--verde-primario);
+    color: var(--blanco-marfil);
+}
+
+/* ==========================================================================
+   Avisos (mensajes de éxito y errores globales)
+   ========================================================================== */
+
+.aviso {
+    padding: 0.9rem 1.2rem;
+    border-radius: var(--radio-boton);
+    border: 1px solid transparent;
+    border-left-width: 4px;
+    margin-bottom: 1.5rem;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.aviso p:last-child {
+    margin-bottom: 0;
+}
+
+.aviso-ok {
+    background-color: var(--fondo-ok);
+    border-color: rgba(46, 102, 49, 0.25);
+    border-left-color: var(--verde-claro);
+    color: var(--verde-primario);
+}
+
+.aviso-error {
+    background-color: var(--fondo-error);
+    border-color: rgba(94, 30, 16, 0.25);
+    border-left-color: var(--rojo);
+    color: var(--rojo);
+}
+
+.vacio {
+    background-color: var(--superficie);
+    border: 1px dashed var(--oro-heraldico);
+    border-radius: var(--radio-tarjeta);
+    padding: 2.25rem 1.5rem;
+    text-align: center;
+    color: var(--texto-secundario);
+    font-size: 1rem;
+    margin: 0;
+}
+
+.ayuda {
+    font-size: 14px;
+    color: var(--texto-secundario);
+    margin-top: 0.25rem;
+    margin-bottom: 0.75rem;
+}
+
+.error {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--rojo);
+    margin-top: 0.25rem;
+    margin-bottom: 0;
+}
+
+/* ==========================================================================
+   Filtros de listado
+   ========================================================================== */
+
+.filtros {
+    background-color: var(--superficie);
+    border: 1px solid var(--borde-suave);
+    border-radius: var(--radio-tarjeta);
+    box-shadow: var(--sombra-tarjeta);
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.filtros .campo {
+    flex: 1 1 200px;
+    margin-bottom: 0;
+}
+
+.filtros-botones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+/* ==========================================================================
+   Campos de formulario
+   ========================================================================== */
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1.15rem;
+}
+
+.campo:last-child {
+    margin-bottom: 0;
+}
+
+.campo label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gris-pizarra);
+}
+
+.campo input[type="text"],
+.campo input[type="search"],
+.campo input[type="email"],
+.campo input[type="password"],
+.campo input[type="tel"],
+.campo input[type="number"],
+.campo input[type="date"],
+.campo input[type="datetime-local"],
+.campo input[type="file"],
+.campo select,
+.campo textarea {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 1.5px solid var(--borde-campo);
+    border-radius: var(--radio-boton);
+    background-color: var(--superficie);
+    color: var(--gris-pizarra);
+    font-family: var(--fuente-cuerpo);
+    font-size: 15px;
+    line-height: 1.45;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.campo textarea {
+    resize: vertical;
+    min-height: 130px;
+}
+
+.campo input[type="file"]::file-selector-button {
+    padding: 0.4rem 0.85rem;
+    margin-right: 0.85rem;
+    border: 1.5px solid var(--oro-heraldico);
+    border-radius: 6px;
+    background-color: var(--superficie-suave);
+    color: var(--verde-primario);
+    font-family: var(--fuente-cuerpo);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.campo input[type="file"]::file-selector-button:hover {
+    background-color: var(--verde-primario);
+    border-color: var(--verde-primario);
+    color: var(--blanco-marfil);
+}
+
+.campo input::placeholder,
+.campo textarea::placeholder {
+    color: #8A8F8B;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+    outline: none;
+    border-color: var(--verde-claro);
+    box-shadow: 0 0 0 3px rgba(46, 102, 49, 0.16);
+}
+
+.campo .campo-error,
+fieldset.campo-error {
+    border-color: var(--rojo);
+    background-color: #FDF7F6;
+}
+
+.campo .campo-error:focus {
+    border-color: var(--rojo);
+    box-shadow: 0 0 0 3px rgba(94, 30, 16, 0.15);
+}
+
+/* Formularios principales */
+.formulario {
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.formulario fieldset {
+    background-color: var(--superficie);
+    border: 1px solid var(--borde-suave);
+    border-top: 3px solid var(--oro-heraldico);
+    border-radius: var(--radio-tarjeta);
+    box-shadow: var(--sombra-tarjeta);
+    padding: 1.5rem 1.75rem;
+    margin: 0 0 1.5rem;
+}
+
+.formulario legend {
+    font-family: var(--fuente-titulos);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--verde-primario);
+    padding: 0 0.5rem;
+}
+
+.lista-temas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 0.7rem;
+}
+
+.lista-temas li {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--borde-suave);
+    border-radius: var(--radio-boton);
+    background-color: var(--blanco-marfil);
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.lista-temas li:hover {
+    border-color: var(--oro-heraldico);
+    background-color: var(--superficie-suave);
+}
+
+.lista-temas input[type="checkbox"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--verde-claro);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.lista-temas label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gris-pizarra);
+    cursor: pointer;
+    flex: 1;
+}
+
+.invitado {
+    background-color: var(--blanco-marfil);
+    border: 1px solid var(--borde-suave);
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin-top: 1rem;
+}
+
+.invitado h3 {
+    margin-bottom: 0;
+}
+
+/* Título del invitado a la izquierda y botón "Quitar" a la derecha */
+.invitado-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid rgba(136, 113, 55, 0.3);
+    margin-bottom: 1rem;
+}
+
+/* Botón "Añadir invitado" debajo de la lista */
+#invitados > .boton {
+    margin-top: 1rem;
+}
+
+.formulario-botones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: 1.5rem;
+}
+
+/* ==========================================================================
+   Listado y Tarjetas de Noticia / Evento (con carrusel puro CSS)
+   ========================================================================== */
+
+.listado {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.tarjeta {
+    background-color: var(--superficie);
+    border: 1px solid var(--borde-suave);
+    border-radius: var(--radio-tarjeta);
+    box-shadow: var(--sombra-tarjeta);
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    position: relative;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.tarjeta:hover {
+    border-color: rgba(136, 113, 55, 0.55);
+    box-shadow: 0 8px 26px rgba(28, 31, 29, 0.09);
+}
+
+.tarjeta:has(.acciones[open]) {
+    z-index: 40;
+}
+
+/* Contenedor de imágenes / carrusel sin JS */
+.tarjeta-imagenes {
+    position: relative;
+    min-height: 230px;
+    background-color: var(--blanco-marfil);
+    border-right: 1px solid var(--borde-suave);
+    border-radius: 11px 0 0 11px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Escudo oficial cuando no hay fotos: sobre Blanco Marfil, proporción 1:1 sin recorte */
+.tarjeta-imagenes > img {
+    width: 140px;
+    height: 140px;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    padding: 0.5rem;
+}
+
+/* Carrusel sin JavaScript:
+   - Cada imagen es un <figure class="diapositiva"> con un id (noticia-3-img-0, noticia-3-img-1...) y todas están
+     ocultas (display: none).
+   - Las flechas son enlaces a #id de la imagen anterior o siguiente. Al pulsarlas cambia el ancla de la URL y esa
+     imagen pasa a ser la :target, que se muestra.
+   - Sin ancla se muestra la primera (:first-of-type). Cuando otra es la :target, la primera se oculta (regla con :has).
+   - scroll-margin-top evita que, al saltar al ancla, la imagen quede tapada por la cabecera fija. */
+.tarjeta-imagenes .diapositiva {
+    display: none;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    scroll-margin-top: 6rem;
+}
+
+.tarjeta-imagenes .diapositiva:first-of-type,
+.tarjeta-imagenes .diapositiva:target {
+    display: block;
+}
+
+.tarjeta-imagenes:has(.diapositiva:target) .diapositiva:first-of-type:not(:target) {
+    display: none;
+}
+
+.tarjeta-imagenes .diapositiva img {
+    width: 100%;
+    height: 100%;
+    min-height: 230px;
+    max-height: 320px;
+    object-fit: cover;
+}
+
+.tarjeta-imagenes .anterior,
+.tarjeta-imagenes .siguiente {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: rgba(30, 70, 32, 0.8);
+    border: 1px solid rgba(250, 248, 245, 0.45);
+    color: var(--blanco-marfil);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.tarjeta-imagenes .anterior {
+    left: 0.65rem;
+}
+
+.tarjeta-imagenes .siguiente {
+    right: 0.65rem;
+}
+
+.tarjeta-imagenes .anterior:hover,
+.tarjeta-imagenes .siguiente:hover {
+    background-color: var(--verde-primario);
+    border-color: var(--oro-luminoso);
+    color: var(--oro-luminoso);
+}
+
+/* Contenido de la tarjeta */
+.tarjeta-contenido {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.tarjeta-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+}
+
+.tarjeta-titulos {
+    flex: 1 1 260px;
+}
+
+.tarjeta-titulo {
+    font-family: var(--fuente-titulos);
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--verde-primario);
+    line-height: 1.2;
+    margin: 0;
+}
+
+.tarjeta-subtitulo {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--verde-claro);
+    margin: 0.3rem 0 0;
+}
+
+.tarjeta-datos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 14px;
+    color: var(--texto-secundario);
+}
+
+.tarjeta-datos time {
+    font-weight: 600;
+    color: var(--gris-pizarra);
+}
+
+.tarjeta-descripcion {
+    flex: 1;
+    padding-top: 0.85rem;
+    border-top: 1px dashed rgba(136, 113, 55, 0.4);
+    font-size: 15px;
+    color: var(--gris-pizarra);
+}
+
+.tarjeta-descripcion p {
+    margin-bottom: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.tarjeta-contenido > .acciones {
+    align-self: flex-end;
+    margin-top: auto;
+}
+
+/* ==========================================================================
+   Etiquetas de tipo, estado y rol (Badges)
+   ========================================================================== */
+
+.etiqueta-tipo,
+.etiqueta-estado,
+.etiqueta-rol {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.etiqueta-tipo {
+    background-color: var(--superficie-suave);
+    color: var(--oro-heraldico);
+    border: 1px solid rgba(136, 113, 55, 0.35);
+}
+
+.etiqueta-estado {
+    background-color: var(--fondo-ok);
+    color: var(--verde-primario);
+    border: 1px solid rgba(46, 102, 49, 0.25);
+}
+
+.etiqueta-estado.estado-aceptada {
+    background-color: var(--fondo-ok);
+    color: var(--verde-primario);
+    border-color: rgba(46, 102, 49, 0.3);
+}
+
+.etiqueta-estado.estado-pendiente {
+    background-color: var(--fondo-aviso);
+    color: #6B5723;
+    border-color: rgba(136, 113, 55, 0.35);
+}
+
+.etiqueta-estado.estado-rechazada {
+    background-color: var(--fondo-error);
+    color: var(--rojo);
+    border-color: rgba(94, 30, 16, 0.28);
+}
+
+.etiqueta-rol {
+    background-color: var(--blanco-marfil);
+    color: var(--verde-primario);
+    border: 1px solid var(--oro-heraldico);
+}
+
+/* ==========================================================================
+   Menú de acciones (<details class="acciones">) en tarjetas y tablas
+   ========================================================================== */
+
+.acciones {
+    position: relative;
+    display: inline-block;
+}
+
+.acciones > summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radio-boton);
+    border: 1.5px solid var(--verde-primario);
+    background-color: transparent;
+    color: var(--verde-primario);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.acciones > summary::-webkit-details-marker {
+    display: none;
+}
+
+.acciones > summary:hover,
+.acciones[open] > summary {
+    background-color: var(--verde-primario);
+    color: var(--blanco-marfil);
+}
+
+.acciones[open] {
+    z-index: 60;
+}
+
+.acciones > ul {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.4rem);
+    min-width: 225px;
+    list-style: none;
+    margin: 0;
+    padding: 0.45rem;
+    background-color: var(--superficie);
+    border: 1px solid var(--borde-suave);
+    border-top: 3px solid var(--oro-heraldico);
+    border-radius: var(--radio-tarjeta);
+    box-shadow: var(--sombra-flotante);
+    z-index: 70;
+}
+
+.acciones > ul li + li {
+    margin-top: 0.15rem;
+}
+
+.acciones > ul a,
+.acciones > ul form > button,
+.confirmar-eliminar > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--gris-pizarra);
+    font-family: var(--fuente-cuerpo);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    list-style: none;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.confirmar-eliminar > summary::-webkit-details-marker {
+    display: none;
+}
+
+.acciones > ul a i,
+.acciones > ul form > button i,
+.confirmar-eliminar > summary i {
+    width: 1.15em;
+    text-align: center;
+    font-size: 15px;
+}
+
+.acciones > ul a:hover,
+.acciones > ul form > button:hover {
+    background-color: var(--superficie-suave);
+    color: var(--verde-primario);
+}
+
+.confirmar-eliminar > summary {
+    color: var(--rojo);
+}
+
+.confirmar-eliminar > summary:hover,
+.confirmar-eliminar[open] > summary {
+    background-color: var(--fondo-error);
+    color: var(--rojo-hover);
+}
+
+.confirmar-eliminar > form {
+    margin-top: 0.35rem;
+    padding: 0.75rem;
+    border-radius: var(--radio-boton);
+    background-color: var(--fondo-error);
+    border: 1px solid rgba(94, 30, 16, 0.25);
+}
+
+.confirmar-eliminar > form p {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--rojo);
+    margin-bottom: 0.6rem;
+}
+
+.confirmar-eliminar > form button[type="submit"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.5rem 0.85rem;
+    border: none;
+    border-radius: var(--radio-boton);
+    background-color: var(--rojo);
+    color: var(--blanco-marfil);
+    font-family: var(--fuente-cuerpo);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s ease;
+}
+
+.confirmar-eliminar > form button[type="submit"]:hover {
+    background-color: var(--rojo-hover);
+}
+
+/* ==========================================================================
+   Tablas de gestión y fichas de detalle
+   ========================================================================== */
+
+.tabla {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background-color: var(--superficie);
+    border: 1px solid var(--borde-suave);
+    border-radius: var(--radio-tarjeta);
+    box-shadow: var(--sombra-tarjeta);
+}
+
+.tabla thead th {
+    background-color: var(--verde-primario);
+    color: var(--blanco-marfil);
+    border-bottom: 2px solid var(--oro-heraldico);
+    padding: 0.9rem 1rem;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.tabla thead th:first-child {
+    border-top-left-radius: 11px;
+}
+
+.tabla thead th:last-child {
+    border-top-right-radius: 11px;
+}
+
+.tabla tbody td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--borde-suave);
+    font-size: 15px;
+    vertical-align: middle;
+}
+
+.tabla tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabla tbody tr:last-child td:first-child {
+    border-bottom-left-radius: 11px;
+}
+
+.tabla tbody tr:last-child td:last-child {
+    border-bottom-right-radius: 11px;
+}
+
+.tabla tbody tr:hover {
+    background-color: #F8F5ED;
+}
+
+.tabla tbody tr:has(.acciones[open]) {
+    position: relative;
+    z-index: 40;
+}
+
+.tabla tbody td a {
+    font-weight: 600;
+}
+
+.tabla tbody td a:hover {
+    text-decoration: underline;
+}
+
+/* Ficha de usuario */
+.ficha {
+    background-color: var(--superficie);
+    border: 1px solid var(--borde-suave);
+    border-top: 3px solid var(--oro-heraldico);
+    border-radius: var(--radio-tarjeta);
+    box-shadow: var(--sombra-tarjeta);
+    padding: 1.75rem;
+    margin-bottom: 2rem;
+}
+
+.ficha dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(180px, 240px) 1fr;
+    gap: 0.85rem 1.5rem;
+    align-items: baseline;
+}
+
+.ficha dt {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--texto-secundario);
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--superficie-suave);
+}
+
+.ficha dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--gris-pizarra);
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--superficie-suave);
+}
+
+.ficha dt:last-of-type,
+.ficha dd:last-of-type {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+/* ==========================================================================
+   Paginación
+   ========================================================================== */
+
+.paginacion {
+    margin-top: 2rem;
+}
+
+.paginacion form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.paginacion button {
+    min-width: 2.4rem;
+    height: 2.4rem;
+    padding: 0 0.7rem;
+    border: 1.5px solid var(--borde-campo);
+    border-radius: var(--radio-boton);
+    background-color: var(--superficie);
+    color: var(--gris-pizarra);
+    font-family: var(--fuente-cuerpo);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.paginacion button:hover:not(:disabled):not(.actual) {
+    border-color: var(--verde-primario);
+    color: var(--verde-primario);
+    background-color: var(--fondo-ok);
+}
+
+.paginacion button.actual {
+    background-color: var(--verde-claro);
+    border-color: var(--verde-claro);
+    color: var(--blanco-marfil);
+}
+
+.paginacion button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.paginacion-info {
+    text-align: center;
+    font-size: 14px;
+    color: var(--texto-secundario);
+    margin-top: 0.7rem;
+    margin-bottom: 0;
+}
+
+/* ==========================================================================
+   Footer oficial
+   ========================================================================== */
+
+.pie {
+    background-color: var(--verde-primario);
+    color: var(--blanco-marfil);
+    border-top: 3px solid var(--oro-heraldico);
+    padding: 1.75rem 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+}
+
+.redes,
+.enlaces-legales {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+}
+
+.redes {
+    gap: 0.65rem;
+}
+
+.redes a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(250, 248, 245, 0.35);
+    color: var(--blanco-marfil);
+    font-size: 16px;
+}
+
+.redes a:hover {
+    background-color: rgba(184, 157, 88, 0.18);
+    border-color: var(--oro-luminoso);
+    color: var(--oro-luminoso);
+}
+
+.enlaces-legales a {
+    color: var(--blanco-marfil);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.enlaces-legales a:hover {
+    color: var(--oro-luminoso);
+    text-decoration: underline;
+}
+
+.volver-arriba {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radio-boton);
+    border: 1.5px solid rgba(184, 157, 88, 0.5);
+    color: var(--blanco-marfil);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.volver-arriba:hover {
+    background-color: rgba(184, 157, 88, 0.18);
+    border-color: var(--oro-luminoso);
+    color: var(--oro-luminoso);
+}
+
+/* ==========================================================================
+   Diseño responsive
+   ========================================================================== */
+
+@media (max-width: 860px) {
+    .tarjeta {
+        grid-template-columns: 1fr;
+    }
+
+    .tarjeta-imagenes {
+        min-height: 210px;
+        border-right: none;
+        border-bottom: 1px solid var(--borde-suave);
+        border-radius: 11px 11px 0 0;
+    }
+
+    .tarjeta-imagenes .diapositiva img {
+        max-height: 260px;
+    }
+
+    .listado:has(.tabla) {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .tabla {
+        min-width: 680px;
+    }
+}
+
+/* Tablet y móvil: no hay sitio para barra + contenido, así que la barra se superpone
+   al contenido (sin desplazarlo) y se cierra con el botón hamburguesa */
+@media (max-width: 1024px) {
+    body:has(.menu[open]) main.contenido {
+        margin-left: auto;
+    }
+
+    body:has(.menu[open]) .pie {
+        margin-left: 0;
+    }
+
+    .menu-lateral {
+        box-shadow: var(--sombra-flotante);
+    }
+}
+
+@media (max-width: 640px) {
+    :root {
+        --alto-cabecera: 70px;
+    }
+
+    .contenido {
+        padding: 1.5rem 1rem 2.5rem;
+    }
+
+    .cabecera {
+        padding: 0 1rem;
+    }
+
+    .menu-lateral {
+        width: 100%;
+        border-right: none;
+    }
+
+    .formulario fieldset {
+        padding: 1.25rem 1rem;
+    }
+
+    .ficha {
+        padding: 1.25rem;
+    }
+
+    .ficha dl {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+    }
+
+    .ficha dt {
+        border-bottom: none;
+        padding-bottom: 0;
+        margin-top: 0.5rem;
+    }
+
+    .ficha dt:first-child {
+        margin-top: 0;
+    }
+
+    .ficha dd {
+        padding-bottom: 0.65rem;
+    }
+
+    .pie {
+        flex-direction: column;
+        text-align: center;
+        padding: 1.5rem 1rem;
+    }
+
+    .enlaces-legales,
+    .redes {
+        justify-content: center;
+    }
+}

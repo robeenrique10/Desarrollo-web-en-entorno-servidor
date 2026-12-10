@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!--/*
+    LISTADO DE EVENTOS (GET /admin/eventos) -> EventoControlador.listar()
+    - Datos del controlador: pagina (Page<EventoListadoDto>), texto, temaSeleccionado, todosLosTemas.
+    - Filtros en un formulario GET: los valores quedan en la URL (?texto=...&tema=...&sort=...), así se pueden
+      compartir, recargar y paginar sin perderlos.
+    - Cada evento se pinta con el fragmento tarjeta('evento', ...), que es el mismo que usan las noticias.
+    - Fragmentos usados: head, header('eventos'), avisos, tarjeta, paginacion y footer.
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/fragmentos :: head('Eventos y actividades')}">
+    <meta charset="UTF-8">
+    <title>Eventos y actividades</title>
+</head>
+<body>
+
+<header th:replace="~{fragments/fragmentos :: header('eventos')}"></header>
+
+<main class="contenido">
+
+    <div class="cabecera-seccion">
+        <h1>Eventos y actividades</h1>
+        <a class="boton boton-principal" th:href="@{/admin/eventos/nuevo}">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Nuevo evento
+        </a>
+    </div>
+
+    <th:block th:replace="~{fragments/fragmentos :: avisos}"></th:block>
+
+    <!-- Filtros: texto, tema y orden (GET, para que se conserven en la URL) -->
+    <form class="filtros" th:action="@{/admin/eventos}" method="get">
+        <div class="campo">
+            <label for="texto">Buscar</label>
+            <input type="search" id="texto" name="texto" th:value="${texto}" autocomplete="off"
+                   placeholder="Escribe lo que quieras buscar: título, subtítulo o descripción">
+        </div>
+
+        <div class="campo">
+            <label for="tema">Tema</label>
+            <select id="tema" name="tema">
+                <option value="">Todos los temas</option>
+                <option th:each="t : ${todosLosTemas}"
+                        th:value="${t.name()}"
+                        th:text="${t.etiqueta}"
+                        th:selected="${t == temaSeleccionado}">Tema</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="sort">Ordenar por</label>
+            <select id="sort" name="sort">
+                <option value="fechaInicio,desc" th:selected="${param.sort == null or param.sort[0] == 'fechaInicio,desc'}">
+                    Fecha de inicio (más recientes)
+                </option>
+                <option value="fechaInicio,asc" th:selected="${param.sort != null and param.sort[0] == 'fechaInicio,asc'}">
+                    Fecha de inicio (más antiguos)
+                </option>
+                <option value="titulo,asc" th:selected="${param.sort != null and param.sort[0] == 'titulo,asc'}">
+                    Título (A-Z)
+                </option>
+            </select>
+        </div>
+
+        <div class="filtros-botones">
+            <button type="submit" class="boton">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Filtrar
+            </button>
+            <a class="boton boton-secundario" th:href="@{/admin/eventos}">Limpiar</a>
+        </div>
+    </form>
+
+    <!-- Listado de tarjetas -->
+    <section class="listado" aria-label="Listado de eventos">
+        <p class="vacio" th:if="${pagina.isEmpty()}">No hay eventos que coincidan con la búsqueda.</p>
+
+        <th:block th:each="evento : ${pagina.content}">
+            <article th:replace="~{fragments/fragmentos :: tarjeta('evento', ${evento})}"></article>
+        </th:block>
+    </section>
+
+    <!-- Paginación: conserva texto, tema y orden -->
+    <nav th:replace="~{fragments/fragmentos :: paginacion('/admin/eventos')}"></nav>
+
+</main>
+
+<footer th:replace="~{fragments/fragmentos :: footer}"></footer>
+
+</body>
+</html>

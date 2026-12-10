@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!--/*
+    SOLICITUDES DE UN USUARIO (GET /admin/solicitudes/usuario/{id}) -> SolicitudControlador.eventosDeUsuario()
+    - Datos: eventos (List<EventoSolicitudDto>) y usuarioId. Sin paginación: un usuario tiene pocas solicitudes.
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/fragmentos :: head('Solicitudes del usuario')}">
+    <meta charset="UTF-8">
+    <title>Solicitudes del usuario</title>
+</head>
+<body>
+
+<header th:replace="~{fragments/fragmentos :: header('solicitudes')}"></header>
+
+<main class="contenido">
+
+    <div class="cabecera-seccion">
+        <h1>Eventos a los que se ha apuntado el usuario</h1>
+        <div class="botones">
+            <a class="boton boton-secundario" th:href="@{/admin/usuarios/{id}(id=${usuarioId})}">
+                <i class="fa-solid fa-user" aria-hidden="true"></i> Ver ficha del usuario
+            </a>
+            <a class="boton boton-secundario" th:href="@{/admin/solicitudes}">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Todas las solicitudes
+            </a>
+        </div>
+    </div>
+
+    <th:block th:replace="~{fragments/fragmentos :: avisos}"></th:block>
+
+    <section class="listado" aria-label="Eventos del usuario">
+        <p class="vacio" th:if="${eventos.isEmpty()}">Este usuario no se ha apuntado a ningún evento.</p>
+
+        <table class="tabla" th:unless="${eventos.isEmpty()}">
+            <thead>
+            <tr>
+                <th scope="col">Evento</th>
+                <th scope="col">Inicio del evento</th>
+                <th scope="col">Fecha de solicitud</th>
+                <th scope="col">Invitados</th>
+                <th scope="col">Estado</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${eventos}">
+                <td>
+                    <a th:href="@{/admin/solicitudes(eventoId=${e.eventoId()})}" th:text="${e.titulo()}">Evento</a>
+                </td>
+                <td>
+                    <time th:datetime="${e.fechaInicio()}"
+                          th:text="${#temporals.format(e.fechaInicio(), 'dd/MM/yyyy HH:mm')}">01/01/2026</time>
+                </td>
+                <td>
+                    <time th:datetime="${e.fechaSolicitud()}"
+                          th:text="${#temporals.format(e.fechaSolicitud(), 'dd/MM/yyyy HH:mm')}">01/01/2026</time>
+                </td>
+                <td th:text="${e.numeroInvitados()}">0</td>
+                <td>
+                    <span class="etiqueta-estado"
+                          th:classappend="${'estado-' + #strings.toLowerCase(e.estadoSolicitud().name())}"
+                          th:text="${e.estadoSolicitud().getEtiqueta()}">Pendiente</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+</main>
+
+<footer th:replace="~{fragments/fragmentos :: footer}"></footer>
+
+</body>
+</html>

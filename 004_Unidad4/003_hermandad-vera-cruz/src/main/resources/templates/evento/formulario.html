@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<!--/*
+    FORMULARIO DE EVENTO (alta y edición) -> EventoControlador.nuevo()/editar()/crear()/actualizar()
+    - Datos: formulario (EventoFormulario), todosLosTemas y eventoId (null en un alta).
+    - Una sola plantilla para crear y editar: eventoId decide el título, el texto del botón y el action
+      (POST /admin/eventos o POST /admin/eventos/{id}).
+    - th:object + th:field enlazan cada input con un atributo del formulario: al volver con errores, todo lo escrito
+      sigue ahí y los temas marcados siguen marcados.
+    - Errores: th:errors bajo cada campo, los de los @AssertTrue de fechas junto a la fecha a la que se refieren,
+      y los globales (regla de negocio) arriba.
+    - novalidate: se desactiva la validación del navegador para que todos los errores salgan con el mismo
+      estilo, los del servidor. Los atributos required/maxlength se dejan por accesibilidad.
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/fragmentos :: head(${eventoId == null ? 'Nuevo evento' : 'Editar evento'})}">
+    <meta charset="UTF-8">
+    <title>Evento</title>
+</head>
+<body>
+
+<header th:replace="~{fragments/fragmentos :: header('eventos')}"></header>
+
+<main class="contenido">
+
+    <div class="cabecera-seccion">
+        <h1 th:text="${eventoId == null ? 'Nuevo evento o actividad' : 'Editar evento o actividad'}">Nuevo evento</h1>
+        <a class="boton boton-secundario" th:href="@{/admin/eventos}">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver al listado
+        </a>
+    </div>
+
+    <!-- Alta: POST /admin/eventos | Edición: POST /admin/eventos/{id} -->
+    <form class="formulario" method="post" novalidate
+          th:action="${eventoId == null} ? @{/admin/eventos} : @{/admin/eventos/{id}(id=${eventoId})}"
+          th:object="${formulario}">
+
+        <!-- Errores globales (p. ej. reglas de negocio: solo se editan borradores) -->
+        <div class="aviso aviso-error" th:if="${#fields.hasGlobalErrors()}" role="alert">
+            <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">Error global</p>
+        </div>
+
+        <!-- DATOS GENERALES -->
+        <fieldset>
+            <legend>Datos generales</legend>
+
+            <div class="campo">
+                <label for="titulo">Título *</label>
+                <input type="text" th:field="*{titulo}" maxlength="150" required
+                       th:classappend="${#fields.hasErrors('titulo')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="subtitulo">Subtítulo</label>
+                <input type="text" th:field="*{subtitulo}" maxlength="150"
+                       th:classappend="${#fields.hasErrors('subtitulo')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('subtitulo')}" th:errors="*{subtitulo}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="descripcion">Descripción *</label>
+                <textarea th:field="*{descripcion}" rows="8" maxlength="4000" required
+                          th:classappend="${#fields.hasErrors('descripcion')} ? 'campo-error'"></textarea>
+                <p class="error" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="aforo">Aforo</label>
+                <input type="number" th:field="*{aforo}" min="1" placeholder="Sin límite"
+                       th:classappend="${#fields.hasErrors('aforo')} ? 'campo-error'">
+                <p class="ayuda">Déjalo vacío si el evento no tiene límite de plazas.</p>
+                <p class="error" th:if="${#fields.hasErrors('aforo')}" th:errors="*{aforo}">Error</p>
+            </div>
+        </fieldset>
+
+        <!-- FECHAS DEL EVENTO -->
+        <fieldset>
+            <legend>Fechas del evento</legend>
+
+            <div class="campo">
+                <label for="fechaInicio">Inicio *</label>
+                <input type="datetime-local" th:field="*{fechaInicio}" required
+                       th:classappend="${#fields.hasErrors('fechaInicio')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('fechaInicio')}" th:errors="*{fechaInicio}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="fechaFin">Fin *</label>
+                <input type="datetime-local" th:field="*{fechaFin}" required
+                       th:classappend="${#fields.hasErrors('fechaFin') or #fields.hasErrors('fechaFinValida')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('fechaFin')}" th:errors="*{fechaFin}">Error</p>
+                <!-- @AssertTrue isFechaFinValida() -->
+                <p class="error" th:if="${#fields.hasErrors('fechaFinValida')}" th:errors="*{fechaFinValida}">Error</p>
+            </div>
+        </fieldset>
+
+        <!-- PLAZO DE INSCRIPCIÓN -->
+        <fieldset>
+            <legend>Plazo de inscripción</legend>
+
+            <div class="campo">
+                <label for="fechaInicioRegistro">Apertura *</label>
+                <input type="datetime-local" th:field="*{fechaInicioRegistro}" required
+                       th:classappend="${#fields.hasErrors('fechaInicioRegistro')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('fechaInicioRegistro')}" th:errors="*{fechaInicioRegistro}">Error</p>
+            </div>
+
+            <div class="campo">
+                <label for="fechaFinRegistro">Cierre *</label>
+                <input type="datetime-local" th:field="*{fechaFinRegistro}" required
+                       th:classappend="${#fields.hasErrors('fechaFinRegistro') or #fields.hasErrors('plazoInscripcionValido') or #fields.hasErrors('plazoRegistroCoherente')} ? 'campo-error'">
+                <p class="error" th:if="${#fields.hasErrors('fechaFinRegistro')}" th:errors="*{fechaFinRegistro}">Error</p>
+                <!-- @AssertTrue isPlazoInscripcionValido() e isPlazoRegistroCoherente() -->
+                <p class="error" th:if="${#fields.hasErrors('plazoInscripcionValido')}" th:errors="*{plazoInscripcionValido}">Error</p>
+                <p class="error" th:if="${#fields.hasErrors('plazoRegistroCoherente')}" th:errors="*{plazoRegistroCoherente}">Error</p>
+            </div>
+        </fieldset>
+
+        <!-- TEMAS (casillas; conservan lo marcado si vuelve con errores) -->
+        <fieldset th:classappend="${#fields.hasErrors('temas')} ? 'campo-error'">
+            <legend>Temas *</legend>
+
+            <ul class="lista-temas">
+                <li th:each="t : ${todosLosTemas}">
+                    <input type="checkbox" th:field="*{temas}" th:value="${t.name()}">
+                    <label th:for="${#ids.prev('temas')}" th:text="${t.etiqueta}">Tema</label>
+                </li>
+            </ul>
+            <p class="error" th:if="${#fields.hasErrors('temas')}" th:errors="*{temas}">Error</p>
+        </fieldset>
+
+        <div class="formulario-botones">
+            <button type="submit" class="boton boton-principal">
+                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                <span th:text="${eventoId == null ? 'Crear como borrador' : 'Guardar cambios'}">Guardar</span>
+            </button>
+            <a class="boton boton-secundario" th:href="@{/admin/eventos}">Cancelar</a>
+        </div>
+    </form>
+
+</main>
+
+<footer th:replace="~{fragments/fragmentos :: footer}"></footer>
+
+</body>
+</html>

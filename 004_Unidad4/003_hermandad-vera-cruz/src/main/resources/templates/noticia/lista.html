@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!--/*
+    LISTADO DE NOTICIAS (GET /admin/noticias) -> NoticiaControlador.listar()
+    - Datos: pagina (Page<NoticiaListadoDto>), texto, temaSeleccionado, todosLosTemas.
+    - Igual que el listado de eventos: filtros GET, tarjeta('noticia', ...) y paginación. La tarjeta muestra el
+      carrusel de imágenes y las acciones según el estado (Publicar si es borrador, Archivar si está publicada).
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/fragmentos :: head('Noticias')}">
+    <meta charset="UTF-8">
+    <title>Noticias</title>
+</head>
+<body>
+
+<header th:replace="~{fragments/fragmentos :: header('noticias')}"></header>
+
+<main class="contenido">
+
+    <div class="cabecera-seccion">
+        <h1>Noticias</h1>
+        <a class="boton boton-principal" th:href="@{/admin/noticias/nueva}">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Nueva noticia
+        </a>
+    </div>
+
+    <th:block th:replace="~{fragments/fragmentos :: avisos}"></th:block>
+
+    <!-- Filtros: texto, tema y orden (GET, para que se conserven en la URL) -->
+    <form class="filtros" th:action="@{/admin/noticias}" method="get">
+        <div class="campo">
+            <label for="texto">Buscar</label>
+            <input type="search" id="texto" name="texto" th:value="${texto}" autocomplete="off"
+                   placeholder="Escribe lo que quieras buscar: título, subtítulo o cuerpo">
+        </div>
+
+        <div class="campo">
+            <label for="tema">Tema</label>
+            <select id="tema" name="tema">
+                <option value="">Todos los temas</option>
+                <option th:each="t : ${todosLosTemas}"
+                        th:value="${t.name()}"
+                        th:text="${t.etiqueta}"
+                        th:selected="${t == temaSeleccionado}">Tema</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="sort">Ordenar por</label>
+            <select id="sort" name="sort">
+                <option value="id,desc" th:selected="${param.sort == null or param.sort[0] == 'id,desc'}">
+                    Más recientes
+                </option>
+                <option value="id,asc" th:selected="${param.sort != null and param.sort[0] == 'id,asc'}">
+                    Más antiguas
+                </option>
+                <option value="titulo,asc" th:selected="${param.sort != null and param.sort[0] == 'titulo,asc'}">
+                    Título (A-Z)
+                </option>
+            </select>
+        </div>
+
+        <div class="filtros-botones">
+            <button type="submit" class="boton">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Filtrar
+            </button>
+            <a class="boton boton-secundario" th:href="@{/admin/noticias}">Limpiar</a>
+        </div>
+    </form>
+
+    <!-- Listado de tarjetas -->
+    <section class="listado" aria-label="Listado de noticias">
+        <p class="vacio" th:if="${pagina.isEmpty()}">No hay noticias que coincidan con la búsqueda.</p>
+
+        <th:block th:each="noticia : ${pagina.content}">
+            <article th:replace="~{fragments/fragmentos :: tarjeta('noticia', ${noticia})}"></article>
+        </th:block>
+    </section>
+
+    <nav th:replace="~{fragments/fragmentos :: paginacion('/admin/noticias')}"></nav>
+
+</main>
+
+<footer th:replace="~{fragments/fragmentos :: footer}"></footer>
+
+</body>
+</html>

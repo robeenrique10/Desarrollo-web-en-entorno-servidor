@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!--/*
+    LISTADO DE SOLICITUDES (GET /admin/solicitudes[?eventoId=]) -> SolicitudControlador.listar()
+    - Datos: pagina (Page<SolicitudListadoDto>), eventoId (filtro elegido o null), eventos (para el <select>).
+    - Tabla en lugar de tarjetas: son datos cortos y comparables (fecha, evento, usuario, invitados, estado).
+    - Acciones por fila en un <details> (sin JS): Aceptar/Rechazar solo si está PENDIENTE, y Cancelar con confirmación.
+      Cada acción es un formulario POST que lleva filtrosOcultos para volver al mismo filtro y página.
+    - La clase estado-pendiente / estado-aceptada / estado-rechazada da el color a la etiqueta del estado.
+*/-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/fragmentos :: head('Solicitudes de eventos')}">
+    <meta charset="UTF-8">
+    <title>Solicitudes de eventos</title>
+</head>
+<body>
+
+<header th:replace="~{fragments/fragmentos :: header('solicitudes')}"></header>
+
+<main class="contenido">
+
+    <div class="cabecera-seccion">
+        <h1>Solicitudes de eventos y actividades</h1>
+        <a class="boton boton-principal" th:href="@{/admin/solicitudes/nueva}">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> Nueva solicitud
+        </a>
+    </div>
+
+    <th:block th:replace="~{fragments/fragmentos :: avisos}"></th:block>
+
+    <!-- Filtro por evento (GET /admin/solicitudes?eventoId=) -->
+    <form class="filtros" th:action="@{/admin/solicitudes}" method="get">
+        <div class="campo">
+            <label for="eventoId">Evento</label>
+            <select id="eventoId" name="eventoId">
+                <option value="">Todos los eventos</option>
+                <option th:each="e : ${eventos}"
+                        th:value="${e.id()}"
+                        th:text="${e.titulo()}"
+                        th:selected="${e.id() == eventoId}">Evento</option>
+            </select>
+        </div>
+
+        <div class="filtros-botones">
+            <button type="submit" class="boton">
+                <i class="fa-solid fa-filter" aria-hidden="true"></i> Filtrar
+            </button>
+            <a class="boton boton-secundario" th:href="@{/admin/solicitudes}">Limpiar</a>
+        </div>
+    </form>
+
+    <!-- Tabla de solicitudes -->
+    <section class="listado" aria-label="Listado de solicitudes">
+        <p class="vacio" th:if="${pagina.isEmpty()}">No hay solicitudes.</p>
+
+        <table class="tabla" th:unless="${pagina.isEmpty()}">
+            <thead>
+            <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Evento</th>
+                <th scope="col">Usuario</th>
+                <th scope="col">Invitados</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${pagina.content}">
+                <td>
+                    <time th:datetime="${s.fechaSolicitud()}"
+                          th:text="${#temporals.format(s.fechaSolicitud(), 'dd/MM/yyyy HH:mm')}">01/01/2026</time>
+                </td>
+                <td>
+                    <a th:href="@{/admin/solicitudes(eventoId=${s.eventoId()})}"
+                       th:text="${s.tituloEvento()}" title="Ver solo las solicitudes de este evento">Evento</a>
+                </td>
+                <td>
+                    <a th:href="@{/admin/usuarios/{id}(id=${s.usuarioId()})}" th:text="${s.nombreUsuario()}">Usuario</a>
+                </td>
+                <td th:text="${s.numeroInvitados()}">0</td>
+                <td>
+                    <span class="etiqueta-estado"
+                          th:classappend="${'estado-' + #strings.toLowerCase(s.estado().name())}"
+                          th:text="${s.estado().getEtiqueta()}">Pendiente</span>
+                </td>
+                <td>
+                    <details class="acciones">
+                        <summary>
+                            <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i> Acciones
+                        </summary>
+                        <ul>
+                            <!-- Solo se puede responder a las pendientes -->
+                            <li th:if="${s.estado().name() == 'PENDIENTE'}">
+                                <form th:action="@{/admin/solicitudes/{id}/responder(id=${s.id()})}" method="post">
+                                    <th:block th:replace="~{fragments/fragmentos :: filtrosOcultos}"></th:block>
+                                    <input type="hidden" name="estado" value="ACEPTADA">
+                                    <button type="submit">
+                                        <i class="fa-solid fa-check" aria-hidden="true"></i> Aceptar
+                                    </button>
+                                </form>
+                            </li>
+                            <li th:if="${s.estado().name() == 'PENDIENTE'}">
+                                <form th:action="@{/admin/solicitudes/{id}/responder(id=${s.id()})}" method="post">
+                                    <th:block th:replace="~{fragments/fragmentos :: filtrosOcultos}"></th:block>
+                                    <input type="hidden" name="estado" value="RECHAZADA">
+                                    <button type="submit">
+                                        <i class="fa-solid fa-xmark" aria-hidden="true"></i> Rechazar
+                                    </button>
+                                </form>
+                            </li>
+                            <li>
+                                <a th:href="@{/admin/solicitudes/usuario/{id}(id=${s.usuarioId()})}">
+                                    <i class="fa-solid fa-list" aria-hidden="true"></i> Solicitudes del usuario
+                                </a>
+                            </li>
+                            <!-- Cancelar borra la solicitud: pide confirmación -->
+                            <li>
+                                <details class="confirmar-eliminar">
+                                    <summary>
+                                        <i class="fa-solid fa-ban" aria-hidden="true"></i> Cancelar solicitud
+                                    </summary>
+                                    <form th:action="@{/admin/solicitudes/{id}/cancelar(id=${s.id()})}" method="post">
+                                        <th:block th:replace="~{fragments/fragmentos :: filtrosOcultos}"></th:block>
+                                        <p>¿Seguro que quieres cancelarla?</p>
+                                        <button type="submit">Sí, cancelar</button>
+                                    </form>
+                                </details>
+                            </li>
+                        </ul>
+                    </details>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <nav th:replace="~{fragments/fragmentos :: paginacion('/admin/solicitudes')}"></nav>
+
+</main>
+
+<footer th:replace="~{fragments/fragmentos :: footer}"></footer>
+
+</body>
+</html>
