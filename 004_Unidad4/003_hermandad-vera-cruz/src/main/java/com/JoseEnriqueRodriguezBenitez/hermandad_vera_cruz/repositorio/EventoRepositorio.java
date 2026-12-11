@@ -43,6 +43,13 @@ import java.util.List;
  *       el countQuery aparte sirve para saber el total de resultados y de páginas sin traer todas las filas.
  *     · @Param("texto") une el parámetro del método con el :texto de la consulta.
  *
+ * [CHECKLIST DE DEPURACIÓN — Repositorio y acceso a datos]  (marcar con [x] solo lo que se haya ejecutado y observado)
+ * [x] Pila observada: Spring Data JPA -> Hibernate ORM -> JDBC Driver (PostgreSQL).
+ * [ ] Consola SQL: una página del listado son 2 consultas (1 SELECT proyectado a EventoListadoDto + 1 SELECT COUNT),
+ *     sin problema N+1.
+ * [x] Paginación + filtros (texto y tema) conservan totalElements y totalPages correctamente.
+ * [x] listarParaSelector() se resuelve en una sola consulta.
+ * [x] Derived Query existsByTituloIgnoreCase(): Hibernate genera un SELECT con lower(titulo) = lower(?).
  */
 public interface EventoRepositorio extends JpaRepository<Evento, Long> {
 

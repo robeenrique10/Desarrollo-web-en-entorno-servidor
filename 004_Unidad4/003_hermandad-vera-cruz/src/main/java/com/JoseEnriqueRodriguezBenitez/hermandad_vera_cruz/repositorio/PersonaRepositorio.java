@@ -36,6 +36,11 @@ import java.util.Optional;
  *       el countQuery aparte sirve para saber el total de resultados y de páginas sin traer todas las filas.
  *     · @Param("texto") une el parámetro del método con el :texto de la consulta.
  *
+ * [CHECKLIST DE DEPURACIÓN — Repositorio y acceso a datos]  (marcar con [x] solo lo que se haya ejecutado y observado)
+ * [x] Pila observada: Spring Data JPA -> Hibernate ORM -> JDBC Driver (PostgreSQL).
+ * [x] Consola SQL: el listado de personas son 2 consultas (1 SELECT proyectado a PersonaListadoDto + 1 SELECT COUNT).
+ * [ ] Las personas sin usuario (invitados) aparecen en este listado y no en el de usuarios.
+ * [x] Derived Query findByDni(): genera un SELECT ... WHERE dni = ? y se usa para no duplicar personas.
  */
 public interface PersonaRepositorio extends JpaRepository<Persona, Long> {
 

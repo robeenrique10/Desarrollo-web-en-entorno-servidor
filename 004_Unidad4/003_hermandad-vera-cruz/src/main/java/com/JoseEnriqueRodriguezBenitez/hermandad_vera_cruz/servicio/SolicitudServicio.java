@@ -30,14 +30,18 @@ import java.util.Set;
  *   y cabe en el aforo (el usuario más sus invitados ocupan plaza).
  * - Todo va en una transacción: si falla una regla, no queda ninguna Persona a medias.
  *
- * [COMPROBACIONES - marcar solo lo que haya probado]
- * [ ] Solicitud válida: se guarda en PENDIENTE con los ids de los invitados
+ * [CHECKLIST DE DEPURACIÓN — Servicio]  (marcar con [x] solo lo que se haya ejecutado y observado)
+ * [x] Solicitud válida: se guarda en PENDIENTE con los ids de los invitados
  * [ ] Invitar a un DNI que ya existe reutiliza la persona (no duplica)
  * [ ] Evento sin inscripción abierta: error
- * [ ] Segunda solicitud al mismo evento del mismo usuario: error
- * [ ] Invitarse a uno mismo: error
- * [ ] Superar el aforo: error
+ * [x] Segunda solicitud al mismo evento del mismo usuario: error
+ * [x] Invitarse a uno mismo: error
+ * [x] Superar el aforo: error
  * [ ] Si falla una regla, no queda ninguna Persona nueva en la BD
+ * [ ] Breakpoint en responder(): la solicitud llega gestionada y Hibernate ejecuta el UPDATE al cerrar el método
+ *     (dirty checking).
+ * [x] cancelar(): el DELETE aparece en la consola SQL en el flush() y las personas invitadas no se borran.
+ * - Patrón aplicado: capa de Servicio + inyección por constructor + SRP.
  */
 @Service
 @Transactional(readOnly = true)

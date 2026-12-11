@@ -34,6 +34,15 @@ import java.util.Map;
  *   el usuario recarga la página, el navegador repite el GET del listado y no vuelve a enviar el formulario.
  *   Los mensajes viajan como parámetro de la URL (ra.addAttribute -> ?mensaje=...), sin guardar nada en el servidor.
  *
+ * [CHECKLIST DE DEPURACIÓN — Controlador]  (marcar con [x] solo lo que se haya ejecutado y observado)
+ * [x] Breakpoint en crear(): con el plazo de inscripción cerrando después del inicio del evento, el @AssertTrue de
+ *     EventoFormulario marca el error, BindingResult.hasErrors() es true y se recargan los temas del formulario.
+ * [ ] Network del navegador: el alta y la edición válidas responden 302 (POST/Redirect/GET).
+ * [x] Editar un evento ya publicado vuelve al formulario con el error "Solo se pueden editar eventos en borrador".
+ * [x] Publicar y eliminar se envían por POST y vuelven al listado con los mismos filtros y la misma página.
+ * [x] GET /admin/eventos/9999/editar lanza RecursoNoEncontradoException y devuelve HTTP 404.
+ * - Patrón aplicado: separación MVC (sin llamadas a repositorios) + DTO de entrada (EventoFormulario) + inyección
+ *   por constructor (@RequiredArgsConstructor).
  */
 @Controller
 @RequestMapping("/admin/eventos")

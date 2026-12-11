@@ -26,6 +26,15 @@ import org.springframework.web.servlet.ModelAndView;
  * - El resto de errores (400 por un id con formato incorrecto, 405 al recargar un formulario enviado, 413 por
  *   imágenes demasiado grandes, 500...) no pasan por aquí: Spring Boot los manda a templates/error.html, la página
  *   de error genérica, para que nunca aparezca la Whitelabel Error Page.
+ *
+ * [CHECKLIST DE DEPURACIÓN — Manejo global de errores]  (marcar con [x] solo lo que se haya ejecutado y observado)
+ * [x] Breakpoint en manejarNoEncontrado(): GET /admin/eventos/9999/editar llega aquí y responde HTTP 404 con la
+ *     vista error/404 (sin Whitelabel Error Page).
+ * [x] Breakpoint en manejarIntegridadReferencial(): una operación con registros relacionados o con un valor único
+ *     repetido llega aquí y responde HTTP 409 con la vista error/integridad.
+ * [x] Una operación sin conflicto se completa y redirige con HTTP 302.
+ * [x] Un id con formato incorrecto (/admin/noticias/abc/editar) no pasa por aquí y muestra error.html (400).
+ * - Patrón aplicado: manejo centralizado de excepciones (@ControllerAdvice), sin try/catch repetidos en cada método.
  */
 @ControllerAdvice
 public class ManejadorGlobalExcepciones {

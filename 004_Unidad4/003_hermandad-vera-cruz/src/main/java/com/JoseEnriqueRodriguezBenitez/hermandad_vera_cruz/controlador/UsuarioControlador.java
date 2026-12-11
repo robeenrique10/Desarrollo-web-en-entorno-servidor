@@ -19,9 +19,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * UsuarioControlador: usuarios y personas.
- * - GET  /admin/usuarios               listado de usuarios (búsqueda por nombre, usuario, correo o DNI)
- * - GET  /admin/usuarios/personas      listado de todas las personas, tengan usuario o no
- * - GET  /admin/usuarios/{id}          ficha con todos los datos del usuario, los eventos a los que se ha apuntado
+ * - GET  /admin/usuarios listado de usuarios (búsqueda por nombre, usuario, correo o DNI)
+ * - GET  /admin/usuarios/personas listado de todas las personas, tengan usuario o no
+ * - GET  /admin/usuarios/{id} ficha con todos los datos del usuario, los eventos a los que se ha apuntado
  *                                y aquellos a los que otro usuario lo ha apuntado como invitado
  * - GET  /admin/usuarios/nuevo + POST /admin/usuarios          alta
  * - GET  /admin/usuarios/{id}/editar + POST /admin/usuarios/{id}  edición
@@ -34,12 +34,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  *
  * - Spring da prioridad a las rutas fijas (/personas, /nuevo) sobre las de variable (/{id}), así que no chocan.
  *
- * [COMPROBACIONES - marcar solo lo que haya probado]
- * [ ] El listado de usuarios y el de personas muestran datos distintos (personas sin usuario solo en el segundo)
- * [ ] La ficha muestra los eventos apuntados y los eventos como invitado
- * [ ] Alta con correo repetido vuelve al formulario con el error en el campo
- * [ ] Edición con DNI de otra persona vuelve al formulario con el error en el campo
- * [ ] GET /admin/usuarios/9999 devuelve 404
+ * [CHECKLIST DE DEPURACIÓN — Controlador]  (marcar con [x] solo lo que se haya ejecutado y observado)
+ * [x] El listado de usuarios y el de personas muestran datos distintos (personas sin usuario solo en el segundo)
+ * [x] La ficha muestra los eventos apuntados y los eventos como invitado
+ * [x] Breakpoint en crear(): con un DNI de letra incorrecta @DniValido marca el error y BindingResult.hasErrors()
+ *     es true.
+ * [x] Alta con correo repetido vuelve al formulario con el error en el campo
+ * [x] Edición con DNI de otra persona vuelve al formulario con el error en el campo
+ * [ ] Network del navegador: el alta y la edición válidas responden 302 y redirigen a la ficha (POST/Redirect/GET).
+ * [x] GET /admin/usuarios/9999 y /admin/usuarios/9999/editar devuelven 404
+ * - Patrón aplicado: separación MVC (sin llamadas a repositorios) + DTOs de entrada distintos para alta y edición.
  */
 @Controller
 @RequestMapping("/admin/usuarios")

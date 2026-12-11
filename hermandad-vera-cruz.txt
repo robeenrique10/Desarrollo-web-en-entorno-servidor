@@ -1,6 +1,6 @@
 hermandad-vera-cruz/
 ├── README.md                                   [+] dominio, SQL de PostgreSQL, rutas, capas, casos probados
-├── pom.xml                                     [~] driver de PostgreSQL en lugar del de MariaDB
+├── pom.xml                                     [✔] driver de PostgreSQL en lugar del de MariaDB
 └── src/
     ├── main/
     │   ├── java/com/JoseEnriqueRodriguezBenitez/hermandad_vera_cruz/
@@ -57,10 +57,10 @@ hermandad-vera-cruz/
     │   │   │   └── SolicitudRepositorio.java          [✔]
     │   │   │
     │   │   ├── servicio/
-    │   │   │   ├── NoticiaServicio.java               [+] @Transactional, publicar y archivar
-    │   │   │   ├── EventoServicio.java                [+] @Transactional, cambio de estado
-    │   │   │   ├── UsuarioServicio.java               [+] crea Persona y luego Usuario
-    │   │   │   └── SolicitudServicio.java             [+] busca o crea las personas invitadas
+    │   │   │   ├── NoticiaServicio.java               [✔] @Transactional, publicar y archivar
+    │   │   │   ├── EventoServicio.java                [✔] @Transactional, cambio de estado
+    │   │   │   ├── UsuarioServicio.java               [✔] crea Persona y luego Usuario
+    │   │   │   └── SolicitudServicio.java             [✔] busca o crea las personas invitadas
     │   │   │
     │   │   └── validacion/
     │   │       ├── DniValido.java                     [✔]
@@ -91,4 +91,4 @@ hermandad-vera-cruz/
     │               └── 409.html                       [+]
     │
     └── test/
-        └── .../HermandadVeraCruzApplicationTests.java [✔] bórralo: falla sin la BD levantada
+        └── .../HermandadVeraCruzApplicationTests.java [✔]

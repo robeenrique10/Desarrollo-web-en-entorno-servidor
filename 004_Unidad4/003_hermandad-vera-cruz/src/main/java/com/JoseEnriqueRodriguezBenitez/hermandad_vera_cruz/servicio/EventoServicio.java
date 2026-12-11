@@ -39,6 +39,13 @@ import java.util.Set;
  *
  * - listar(): elige entre buscarPorTexto y buscarPorTextoYTema para que nunca llegue un null a la consulta.
  *
+ * [CHECKLIST DE DEPURACIÓN — Servicio]  (marcar con [x] solo lo que se haya ejecutado y observado)
+ * [x] Breakpoint en cambiarEstado(): el evento llega gestionado y Hibernate ejecuta el UPDATE al cerrar el método.
+ * [x] Una transición no permitida (ELIMINADO -> PUBLICADO) lanza ReglaNegocioException y no se guarda nada.
+ * [ ] eliminar(): en la consola SQL aparece un UPDATE del estado y no un DELETE (borrado lógico).
+ * [x] actualizar() sobre un evento publicado lanza ReglaNegocioException.
+ * [x] listar() sin tema usa buscarPorTexto y con tema usa buscarPorTextoYTema (nunca llega un null a la consulta).
+ * - Patrón aplicado: capa de Servicio + inyección por constructor + SRP + tabla de transiciones (Map).
  */
 @Service
 @Transactional(readOnly = true)

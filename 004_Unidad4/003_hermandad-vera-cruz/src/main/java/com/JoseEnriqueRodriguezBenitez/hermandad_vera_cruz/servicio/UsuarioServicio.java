@@ -48,6 +48,14 @@ import java.util.Set;
  * - Usuarios y personas: este servicio maneja las dos tablas a la vez porque un usuario siempre va unido a su
  *   persona (ver la entidad Usuario).
  *
+ * [CHECKLIST DE DEPURACIÓN — Servicio]  (marcar con [x] solo lo que se haya ejecutado y observado)
+ * [ ] Breakpoint en registrar(): en la consola SQL se inserta primero la persona y después el usuario con el mismo
+ *     id (@MapsId).
+ * [ ] Registrar con el DNI de una persona que ya existe (un invitado) reutiliza esa persona y no la duplica.
+ * [ ] El nombre de usuario generado sigue el formato esperado (por ejemplo agarper856) y, si ya existe, añade un número.
+ * [ ] Breakpoint en obtenerParaEditar(): getPersona() se lee dentro de la transacción sin LazyInitializationException.
+ * [ ] actualizar() con el correo o el DNI de otro usuario lanza ReglaNegocioException y no se ejecuta ningún UPDATE.
+ * - Patrón aplicado: capa de Servicio + inyección por constructor + SRP.
  */
 @Service
 @Transactional(readOnly = true)

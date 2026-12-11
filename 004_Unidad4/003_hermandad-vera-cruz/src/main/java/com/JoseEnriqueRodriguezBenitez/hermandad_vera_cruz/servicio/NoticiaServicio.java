@@ -34,6 +34,14 @@ import java.util.ArrayList;
  * - Pendiente: el formulario ya envía las imágenes (NoticiaFormulario.archivos), pero este servicio todavía no las
  *   guarda en disco ni rellena Noticia.imagenes.
  *
+ * [CHECKLIST DE DEPURACIÓN — Servicio]  (marcar con [x] solo lo que se haya ejecutado y observado)
+ * [x] Breakpoint en publicar(): la noticia llega gestionada dentro de @Transactional y Hibernate lanza el UPDATE
+ *     (estado y fecha_publicacion) al cerrar el método sin llamar a save() (dirty checking).
+ * [x] Breakpoint en archivar() con una noticia en borrador: salta ReglaNegocioException y no se ejecuta ningún UPDATE.
+ * [x] Breakpoint en obtenerParaEditar(): getAutor().getId() se lee dentro de la transacción (con
+ *     open-in-view=false no salta LazyInitializationException en la vista).
+ * [x] eliminar(): en la consola SQL el DELETE aparece en el flush(), dentro del propio método.
+ * - Patrón aplicado: capa de Servicio + inyección por constructor + SRP.
  */
 @Service
 @Transactional(readOnly = true)

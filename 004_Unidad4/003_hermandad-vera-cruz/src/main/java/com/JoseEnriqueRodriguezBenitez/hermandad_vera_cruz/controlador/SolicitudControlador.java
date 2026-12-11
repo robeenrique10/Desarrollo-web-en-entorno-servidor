@@ -32,6 +32,15 @@ import java.util.Map;
  * - Invitados sin máximo: los botones "Añadir invitado" y "Quitar" le dicen al formulario que añada o elimine un
  * campo de invitación de una persona.
  *
+ * [CHECKLIST DE DEPURACIÓN — Controlador]  (marcar con [x] solo lo que se haya ejecutado y observado)
+ * [x] Breakpoint en anadirInvitado() y quitarInvitado(): el formulario conserva lo escrito y prepararFormulario()
+ *     recarga los <select> de eventos publicados y de usuarios.
+ * [x] Breakpoint en crear(): con errores de validación (invitado mayor de 14 años sin DNI) BindingResult.hasErrors()
+ *     es true y se vuelve al formulario con los selectores cargados.
+ * [x] Una regla incumplida (aforo, plazo, solicitud repetida) se pinta en su campo con rejectValue().
+ * [ ] Network del navegador: la solicitud válida responde 302 y redirige al listado (POST/Redirect/GET).
+ * [x] Responder y cancelar van por POST y vuelven al listado conservando eventoId y la página.
+ * - Patrón aplicado: separación MVC (sin llamadas a repositorios) + DTO de entrada (SolicitudFormulario).
  */
 @Controller
 @RequestMapping("/admin/solicitudes")

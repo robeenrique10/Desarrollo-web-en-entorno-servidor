@@ -25,6 +25,17 @@ import java.util.Map;
  * - Si el formulario tiene errores, se vuelven a cargar los selectores y se conserva lo escrito.
  *
  * - Tras guardar o ejecutar una acción se redirige (POST/Redirect/GET).
+ *
+ * [CHECKLIST DE DEPURACIÓN — Controlador]  (marcar con [x] solo lo que se haya ejecutado y observado)
+ * [x] Breakpoint en crear(): con datos inválidos (título vacío, sin temas) BindingResult.hasErrors() es true, se
+ *     vuelve a noticia/formulario con lo escrito y prepararFormulario() recarga el <select> de autores y los temas.
+ * [ ] Network del navegador: el alta válida responde 302 y redirige a GET /admin/noticias (POST/Redirect/GET).
+ * [x] Publicar, archivar y eliminar se envían por POST y vuelven al listado conservando texto, tema, page y sort.
+ * [ ] Archivar una noticia en borrador muestra el aviso rojo (ReglaNegocioException), sin error 500.
+ * [x] GET /admin/noticias/9999/editar lanza RecursoNoEncontradoException y devuelve HTTP 404 con error/404.html.
+ * [ ] Escribir <script>alert(1)</script> en el título: el listado lo muestra como texto literal (th:text).
+ * - Patrón aplicado: separación MVC (sin llamadas a repositorios, todo pasa por NoticiaServicio y UsuarioServicio)
+ *   + DTO de entrada (NoticiaFormulario) + POST/Redirect/GET.
  */
 @Controller
 @RequestMapping("/admin/noticias")

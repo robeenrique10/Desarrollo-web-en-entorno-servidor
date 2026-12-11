@@ -37,6 +37,12 @@ import org.springframework.data.repository.query.Param;
  *       el countQuery aparte sirve para saber el total de resultados y de páginas sin traer todas las filas.
  *     · @Param("texto") une el parámetro del método con el :texto de la consulta.
  *
+ * [CHECKLIST DE DEPURACIÓN — Repositorio y acceso a datos]  (marcar con [x] solo lo que se haya ejecutado y observado)
+ * [x] Pila observada: Spring Data JPA -> Hibernate ORM -> JDBC Driver (PostgreSQL).
+ * [x] Consola SQL (show-sql=true): al cargar una página del listado solo se ejecutan 2 consultas (1 SELECT con JOIN
+ *     a usuario y persona proyectado a NoticiaListadoDto + 1 SELECT COUNT), sin problema N+1.
+ * [x] Con texto y tema a la vez, totalElements y totalPages coinciden con las filas filtradas.
+ * [x] El parámetro sort de la URL aparece como ORDER BY en el SQL generado.
  */
 public interface NoticiaRepositorio extends JpaRepository<Noticia, Long> {
 

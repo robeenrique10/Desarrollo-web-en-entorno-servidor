@@ -38,6 +38,12 @@ import java.util.List;
  *       el countQuery aparte sirve para saber el total de resultados y de páginas sin traer todas las filas.
  *     · @Param("texto") une el parámetro del método con el :texto de la consulta.
  *
+ * [CHECKLIST DE DEPURACIÓN — Repositorio y acceso a datos]  (marcar con [x] solo lo que se haya ejecutado y observado)
+ * [x] Pila observada: Spring Data JPA -> Hibernate ORM -> JDBC Driver (PostgreSQL).
+ * [x] Consola SQL: el listado (con o sin eventoId) son 2 consultas (1 SELECT con JOIN a usuario, persona y evento
+ *     proyectado a SolicitudListadoDto + 1 SELECT COUNT), sin problema N+1.
+ * [ ] buscarEventosComoInvitado(): array_contains se traduce a una consulta sobre el array invitados_ids de PostgreSQL.
+ * [x] Derived Query existsByUsuarioIdAndEventoId(): se ve el SELECT generado antes de guardar una solicitud.
  */
 public interface SolicitudRepositorio extends JpaRepository<Solicita, Long> {
 

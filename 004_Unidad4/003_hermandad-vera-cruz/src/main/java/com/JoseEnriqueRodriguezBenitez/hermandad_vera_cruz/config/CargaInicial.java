@@ -31,6 +31,12 @@ import java.util.Set;
  *
  * - Las contraseñas siguen el mismo criterio que el registro del UsuarioServicio: la contraseña inicial es el
  *   propio nombre de usuario.
+ *
+ * [CHECKLIST DE DEPURACIÓN — Precarga inicial]  (marcar con [x] solo lo que se haya ejecutado y observado)
+ * [ ] Arrancar contra la BD vacía: Hibernate crea las tablas (ddl-auto=update) y se cargan los datos semilla.
+ * [ ] Reiniciar la aplicación: usuarioRepositorio.count() > 0, no se repite la carga base y no hay duplicados.
+ * [ ] La carga ampliada no se repite (ya existe el correo MARCA_CARGA_AMPLIADA).
+ * [ ] Los datos creados o editados desde la web siguen ahí tras reiniciar.
  */
 @Component
 @RequiredArgsConstructor

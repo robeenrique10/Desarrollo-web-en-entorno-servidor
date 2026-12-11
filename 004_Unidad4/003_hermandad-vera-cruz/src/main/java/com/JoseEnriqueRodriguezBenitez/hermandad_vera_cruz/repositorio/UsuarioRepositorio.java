@@ -32,6 +32,12 @@ import org.springframework.data.repository.query.Param;
  *       el countQuery aparte sirve para saber el total de resultados y de páginas sin traer todas las filas.
  *     · @Param("texto") une el parámetro del método con el :texto de la consulta.
  *
+ * [CHECKLIST DE DEPURACIÓN — Repositorio y acceso a datos]  (marcar con [x] solo lo que se haya ejecutado y observado)
+ * [ ] Pila observada: Spring Data JPA -> Hibernate ORM -> JDBC Driver (PostgreSQL).
+ * [ ] Consola SQL: el listado paginado son 2 consultas (1 SELECT con JOIN a persona proyectado a UsuarioListadoDto
+ *     + 1 SELECT COUNT), sin problema N+1.
+ * [ ] buscarDetalle() trae la ficha en una sola consulta; con un id inexistente devuelve Optional vacío (-> 404).
+ * [ ] Derived Queries (existsByEmailIgnoreCase, existsByNumeroHermanoAndIdNot...): se ve en consola el SELECT generado.
  */
 public interface UsuarioRepositorio extends JpaRepository<Usuario, Long> {
 
